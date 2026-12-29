@@ -263,11 +263,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     .cm01-stagebar{display:flex;align-items:center;gap:8px;padding:4px 11px;border-radius:8px;background:rgba(12,18,28,.88);border:1px solid rgba(56,209,200,.36);color:#b7f0ff;font-size:11px;font-weight:600;pointer-events:auto;max-width:96%}
     .cm01-prog{width:84px;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;flex-shrink:0}
     .cm01-prog>div{height:100%;background:linear-gradient(90deg,#38d1c8,#4da3ff);width:0%}
-    .cm01-btn-promo{background:linear-gradient(135deg,rgba(234,108,18,.34),rgba(245,158,11,.24));border-color:#f59e0b;color:#fde68a}
-    .cm01-btn-promo:hover{border-color:#fbbf24;color:#fff}
-    .cm01-btn-promo.active{background:linear-gradient(135deg,rgba(234,108,18,.62),rgba(245,158,11,.46));border-color:#fbbf24;color:#fff}
-    .cm01-btn-rec{background:rgba(220,38,38,.22);border-color:rgba(248,113,113,.65);color:#fecaca}
-    .cm01-btn-rec.active{background:rgba(220,38,38,.55);border-color:#ef4444;color:#fff;animation:cm01Pulse 1.1s ease-in-out infinite}
+    .cm01-btn-yt{background:linear-gradient(135deg,rgba(220,38,38,.36),rgba(185,28,28,.26));border-color:#ef4444;color:#fee2e2;font-weight:700}
+    .cm01-btn-yt:hover{border-color:#f87171;background:linear-gradient(135deg,rgba(220,38,38,.56),rgba(185,28,28,.40));color:#fff}
+    .cm01-btn-yt.active{background:linear-gradient(135deg,rgba(220,38,38,.72),rgba(185,28,28,.55));border-color:#fca5a5;color:#fff}
+    .cm01-btn-reel{background:linear-gradient(135deg,rgba(236,72,153,.32),rgba(245,158,11,.24));border-color:#f472b6;color:#fce7f3;font-weight:700}
+    .cm01-btn-reel:hover{border-color:#f9a8d4;background:linear-gradient(135deg,rgba(236,72,153,.52),rgba(245,158,11,.38));color:#fff}
+    .cm01-btn-reel.active{background:linear-gradient(135deg,rgba(236,72,153,.72),rgba(245,158,11,.50));border-color:#fbcfe8;color:#fff}
     @keyframes cm01Pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
     .cm01-cinema{position:absolute;inset:0;background:#05070c;pointer-events:auto;z-index:45;display:none;overflow:hidden}
     .cm01-cinema.open{display:block}
@@ -408,7 +409,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const matThreadSteel = new THREE.MeshPhysicalMaterial({ color: '#eef3fb', vertexColors: true, metalness: 0.96, roughness: 0.20, envMapIntensity: 1.65 });
   const matPipeThreadBrass = new THREE.MeshPhysicalMaterial({ color: '#e6b86a', vertexColors: true, metalness: 0.92, roughness: 0.24, envMapIntensity: 1.5 });
   const matCopperSiphon = new THREE.MeshPhysicalMaterial({ color: '#d97a46', metalness: 0.94, roughness: 0.22, envMapIntensity: 1.45 });
-  const matSteelChamfer = new THREE.MeshPhysicalMaterial({ color: '#dce4ef', metalness: 0.96, roughness: 0.16, envMapIntensity: 1.6 });
+  const matSteelChamfer = new THREE.MeshPhysicalMaterial({ color: '#dce4ef', metalness: 0.96, roughness: 0.16, envMapIntensity: 1.6, side: THREE.DoubleSide });
   const matTappedBore = new THREE.MeshStandardMaterial({ color: '#8a97a8', vertexColors: true, metalness: 0.78, roughness: 0.38, side: THREE.BackSide });
   const matCoolingGlow = new THREE.MeshStandardMaterial({ color: '#38a3ff', emissive: '#1d8fff', emissiveIntensity: 0.24, roughness: 0.24, transparent: true, opacity: 0.78 });
   const matClearCase = new THREE.MeshPhysicalMaterial({
@@ -558,6 +559,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     geo.setIndex(idx);
     geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, matThreadSteel));
+    // Solid machined end-face cap closing the bottom tip of every helical bolt shank
+    const tipCap = new THREE.Mesh(
+      new THREE.CircleGeometry(minorR * 0.74, 24),
+      matCavityDark
+    );
+    tipCap.rotation.y = Math.PI;
+    tipCap.position.z = -shankLenMM * MM;
+    g.add(tipCap);
     return g;
   };
 
@@ -956,12 +965,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   clampSpecs.forEach((cs) => {
     const cg = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.72, 0.92), matBluePlug);
-    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.85, 12), matChromePin);
+    const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.15, 12), matChromePin);
     stud.rotation.x = Math.PI / 2;
-    stud.position.set(cs.side * 0.12, 0, cs.sideZ * 0.25);
+    stud.position.set(cs.side * 0.12, 0, cs.sideZ * 0.08);
     const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.18, 6), matBushingDark);
     nut.rotation.x = Math.PI / 2;
-    nut.position.set(cs.side * 0.12, 0, cs.sideZ * 0.62);
+    nut.position.set(cs.side * 0.12, 0, cs.sideZ * -0.52); // Seated flush on exposed outer face of clamp strap!
     cg.add(body, stud, nut);
     cg.position.set(cs.x, cs.y, cs.z);
     pressGroup.add(cg);
@@ -1101,7 +1110,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // CAV-A core body (|X| <= 98 mm) with real top U-notch for the M10×1.5 eye-bolt tapped cap block + X-extruded flank cooling blocks!
   const CAV_SPLIT_X = 98.0;
   const EYE_NOTCH_HX = 14.0;
-  const EYE_NOTCH_BOT_Y = 115.0;
+  const EYE_NOTCH_BOT_Y = 117.2;
   const cavShape = new THREE.Shape();
   cavShape.moveTo(-CAV_SPLIT_X * MM, -PLATE_H * 0.5 * MM);
   cavShape.lineTo( CAV_SPLIT_X * MM, -PLATE_H * 0.5 * MM);
@@ -1147,15 +1156,15 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   eyeCapMesh.receiveShadow = true;
   cavityPlateGroup.add(eyeCapMesh);
 
-  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + blind-hole floor disc
-  addTappedHoleSleeve(cavityPlateGroup, 5.16, 19.0, 0, EYE_NOTCH_BOT_Y + 10.5, 22.7, 1.5, {
+  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + blind-hole floor disc (clears S-1 below Y=117.0!)
+  addTappedHoleSleeve(cavityPlateGroup, 5.16, 16.0, 0, PLATE_H * 0.5 - 8.0, 22.7, 1.5, {
     axis: 'y',
     chamferMouth: true,
     mouthSide: 1,
   });
   const eyeHoleBottom = new THREE.Mesh(new THREE.CircleGeometry(5.12 * MM, 28), matCavityDark);
   eyeHoleBottom.rotation.x = -Math.PI / 2;
-  eyeHoleBottom.position.set(0, (EYE_NOTCH_BOT_Y + 0.6) * MM, 22.7 * MM);
+  eyeHoleBottom.position.set(0, 118.6 * MM, 22.7 * MM);
   cavityPlateGroup.add(eyeHoleBottom);
 
   // Seamless X-extruded flank blocks (12 mm deep) carrying REAL open drilled circular cooling ports at (y=±92, z=28)
@@ -1337,8 +1346,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   );
   topSlRear.position.set(0, 100 * MM, 22.0 * MM); // spans 21.8 .. 27.6 mm
   topSlRear.castShadow = true;
-  const topSlGib = new THREE.Mesh(new THREE.BoxGeometry(63.5 * MM, 11.2 * MM, 23.8 * MM), matBronze);
-  topSlGib.position.set(0, 111.4 * MM, 13 * MM);
+  const topSlGib = new THREE.Mesh(new THREE.BoxGeometry(61.6 * MM, 9.6 * MM, 20.0 * MM), matBronze);
+  topSlGib.position.set(0, 111.8 * MM, 11.6 * MM); // Cleanly inset inside S-1 pocket (zero Z-fighting!)
   topSliderBodyGroup.add(topSlFront, topSlRear);
   topSliderGibGroup.add(topSlGib);
   for (const [px, py, pz] of [[-12, -18, -2], [0, -18, -2], [12, -18, -2]]) {
@@ -1348,8 +1357,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     topSliderBodyGroup.add(pin);
   }
   // Signature S-1 amber/gold tapered locking wedge block + dual counterbored M6 wedge bolts (0.4 mm sub-flush!)
-  const topWedge = new THREE.Mesh(new THREE.BoxGeometry(26 * MM, 22 * MM, 24 * MM), matGoldWedge);
-  topWedge.position.set(0, 100 * MM, 15.6 * MM); // spans Z = 3.6..27.6 mm flush with topSl!
+  const topWedge = new THREE.Mesh(new THREE.BoxGeometry(26 * MM, 22 * MM, 23.6 * MM), matGoldWedge);
+  topWedge.position.set(0, 100 * MM, 15.6 * MM); // spans Z = 3.8..27.4 mm cleanly inside topSl (zero Z-fighting!)
   const topLockHole = new THREE.Mesh(new THREE.CylinderGeometry(5.8 * MM, 5.8 * MM, 1.4 * MM, 22), matCavityDark);
   topLockHole.rotation.x = Math.PI / 2;
   topLockHole.position.set(0, 100 * MM, 26.95 * MM); // recessed flush inside topWedge back face
@@ -1466,8 +1475,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // Forged DIN 580 M10 lifting eye-bolt with REAL 3D external helical V-thread (filetage extérieur) pivoted at CAV-A top face (0, +135 mm, +22.7 mm)!
   eyeBoltGroup.position.set(0, PLATE_H * 0.5 * MM, 22.7 * MM);
 
-  // Genuine external M10×1.5 helical threaded shank extending 17.6 mm down into the tapped CAV-A bore
-  const eyeThread = buildHelicalPipeThread(5.0, 4.92, 17.6, 1.5, matThreadSteel);
+  // Genuine external M10×1.5 helical threaded shank extending 14.8 mm down into the tapped CAV-A bore (2.3 mm clear above S-1!)
+  const eyeThread = buildHelicalPipeThread(5.0, 4.92, 14.8, 1.5, matThreadSteel);
   eyeThread.rotation.x = -Math.PI / 2; // local -Z -> world -Y (pointing straight down into tapped bore!)
   eyeThread.position.set(0, -0.9 * MM, 0);
   eyeBoltGroup.add(eyeThread);
@@ -1478,7 +1487,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     matCavityDark
   );
   eyeThreadTipCap.rotation.x = Math.PI / 2;
-  eyeThreadTipCap.position.set(0, -18.5 * MM, 0);
+  eyeThreadTipCap.position.set(0, -15.7 * MM, 0);
   eyeBoltGroup.add(eyeThreadTipCap);
 
   // Undercut thread-relief groove just beneath forged bearing shoulder
@@ -1548,7 +1557,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   sprue.rotation.x = Math.PI / 2;
   sprue.position.z = 38 * MM;
   // Real injection molding taper: narrow at nozzle (Ø6.4 mm, Z=76) -> wider at cold-slug well (Ø10.4 mm, Z=0)!
-  const sprueOrifice = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 5.2 * MM, 77 * MM, 16), matCavityDark);
+  const sprueOrifice = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 5.2 * MM, 76.08 * MM, 16), matCavityDark);
   sprueOrifice.rotation.x = Math.PI / 2;
   sprueOrifice.position.z = 38 * MM;
   sprueBushingGroup.add(sprue, sprueOrifice);
@@ -2006,9 +2015,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // =========================================================================
   const nozzleUnitGroup = new THREE.Group();
   nozzleUnitGroup.visible = false;
-  const injNozzleTip = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 11.2 * MM, 34 * MM, 28), matChromePin);
+  // Narrow Ø6.4 mm nozzle tip (-Z) seats flush into sprue orifice at Z = +76 mm; wide Ø22.4 mm base (+Z) joins barrel at Z = +110 mm!
+  const injNozzleTip = new THREE.Mesh(new THREE.CylinderGeometry(11.2 * MM, 3.2 * MM, 34 * MM, 28), matChromePin);
   injNozzleTip.rotation.x = Math.PI / 2;
-  injNozzleTip.position.z = 93 * MM; // Seats 0.00 mm flush at sprue bushing top Z = +76 mm!
+  injNozzleTip.position.z = 93 * MM;
   const injBarrel = new THREE.Mesh(new THREE.CylinderGeometry(20 * MM, 20 * MM, 138 * MM, 32), matPressGray);
   injBarrel.rotation.x = Math.PI / 2;
   injBarrel.position.z = 179 * MM;
@@ -3067,13 +3077,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   });
 
   // =========================================================================
-  // WATCH-PARITY CM-01 CINEMATIC DIRECTOR STUDIO (160s • 12 Chapters • AR/EN/FR/OFF)
-  // Complete Manufacturing Documentary: All 6 Press Stages + Full 35-Part Engineering Tour
-  // Full Video Settings: 720p/1080p/4K • 16:9/9:16 • 30/60 FPS • Score • Voice • MP4/WebM
+  // CM-01 DEDICATED VIDEO STUDIO: YOUTUBE (16:9 · 160s) & REEL (9:16 · 45s)
+  // Full Video Settings: 720p/1080p/4K • 30/60 FPS • Score • Voice • MP4/WebM
   // =========================================================================
   type LabelLang = 'ar' | 'en' | 'fr' | 'off';
   type MoldExportRes = '720p' | '1080p' | '4k';
+  type VideoMode = 'youtube' | 'reel';
   const PROMO_DURATION = 160.0;
+  const REEL_DURATION = 45.0;
 
   interface MoldChapterDef {
     id: string;
@@ -3099,13 +3110,19 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     { id: 'signature', index: '12', startSec: 156.5, endSec: 160.0, lensLabel: '50mm', title: { ar: 'عبد القادر بحري', en: 'Abdelkader Bahri', fr: 'Abdelkader Bahri' }, narration: { ar: 'تصميم وهندسة عبد القادر بحري — صناعة تونسية.', en: 'Designed & engineered by Abdelkader Bahri — Made in Tunisia.', fr: 'Conçu et développé par Abdelkader Bahri — Fabriqué en Tunisie.' } },
   ];
 
-  const getMoldChapterAt = (sec: number): MoldChapterDef => {
-    const t = THREE.MathUtils.clamp(sec, 0, PROMO_DURATION);
-    for (let i = MOLD_CHAPTERS.length - 1; i >= 0; i--) {
-      if (t >= MOLD_CHAPTERS[i].startSec) return MOLD_CHAPTERS[i];
-    }
-    return MOLD_CHAPTERS[0];
-  };
+  const REEL_CHAPTERS: MoldChapterDef[] = [
+    { id: 'hero', index: '01', startSec: 0.0, endSec: 3.0, lensLabel: '35mm', title: { ar: 'القالب', en: 'Mold Hook', fr: 'Le Moule' }, narration: { ar: 'قالب حقن دقيق لغلاف هاتف شفاف.', en: 'Precision smartphone case injection mold.', fr: 'Moule de précision pour coque transparente.' } },
+    { id: 'workbench', index: '02', startSec: 3.0, endSec: 5.0, lensLabel: '28mm', title: { ar: 'فحص النصفين', en: 'Open Check', fr: 'Inspection' }, narration: { ar: 'فحص نصفي القالب والمنزلقات.', en: 'Open mold halves & sliders check.', fr: 'Demi-moules et tiroirs.' } },
+    { id: 'closing', index: '03', startSec: 5.0, endSec: 7.0, lensLabel: '35mm', title: { ar: 'الإغلاق', en: 'Closing', fr: 'Fermeture' }, narration: { ar: 'إغلاق القالب على الأعمدة الأربعة.', en: 'Closing onto four chrome guide pillars.', fr: 'Fermeture sur quatre colonnes.' } },
+    { id: 'disassembly', index: '04', startSec: 7.0, endSec: 16.0, lensLabel: '24mm', title: { ar: 'التفكيك', en: 'Disassembly', fr: 'Démontage' }, narration: { ar: 'تفكيك ميكانيكي متسلسل كامل.', en: 'Complete sequential disassembly.', fr: 'Démontage séquentiel complet.' } },
+    { id: 'exploded', index: '05', startSec: 16.0, endSec: 19.0, lensLabel: '28mm', title: { ar: 'عرض تفجيري', en: 'Exploded', fr: 'Vue éclatée' }, narration: { ar: 'جميع القطع منظمة بدون تداخل.', en: 'Collision-free exploded view.', fr: 'Vue éclatée sans collision.' } },
+    { id: 'reassembly', index: '06', startSec: 19.0, endSec: 25.0, lensLabel: '35mm', title: { ar: 'إعادة التجميع', en: 'Reassembly', fr: 'Réassemblage' }, narration: { ar: 'إعادة التجميع العكسي الدقيق.', en: 'Reverse precision reassembly.', fr: 'Réassemblage inverse.' } },
+    { id: 'pressload', index: '07', startSec: 25.0, endSec: 28.5, lensLabel: '28mm', title: { ar: 'التثبيت في المكبس', en: 'Press Load', fr: 'Montage presse' }, narration: { ar: 'إنزال القالب وقفل المشابك الثمانية.', en: 'Crane drop, unhook & 8 clamps lock.', fr: 'Descente, décrochage et bridage.' } },
+    { id: 'injection', index: '08', startSec: 28.5, endSec: 36.5, lensLabel: '50mm', title: { ar: 'الحقن والتبريد', en: 'X-Ray Inject', fr: 'Injection X-Ray' }, narration: { ar: 'حقن البلاستيك المنصهر والتبريد السريع.', en: 'X-ray molten PC/TPU fill & cooling.', fr: 'Injection X-Ray et refroidissement.' } },
+    { id: 'ejection', index: '09', startSec: 36.5, endSec: 40.5, lensLabel: '35mm', title: { ar: 'الفتح والدفع', en: 'Ejection', fr: 'Éjection' }, narration: { ar: 'فتح المكبس وتحرير الغلاف الشفاف.', en: 'Open, retract sliders & eject case.', fr: 'Ouverture et éjection de la coque.' } },
+    { id: 'qc', index: '10', startSec: 40.5, endSec: 43.2, lensLabel: '85mm', title: { ar: 'الغلاف النهائي', en: 'Final Case', fr: 'Coque finale' }, narration: { ar: 'فحص بصري للغلاف الشفاف 1.8 ملم.', en: 'Optical inspection of 1.8 mm case.', fr: 'Contrôle optique 1,8 mm.' } },
+    { id: 'signature', index: '11', startSec: 43.2, endSec: 45.0, lensLabel: '50mm', title: { ar: 'عبد القادر بحري', en: 'Signature', fr: 'Signature' }, narration: { ar: 'عبد القادر بحري — صناعة تونسية.', en: 'Abdelkader Bahri — Made in Tunisia.', fr: 'Abdelkader Bahri — Fabriqué en Tunisie.' } },
+  ];
 
   const getMoldExportDims = (res: MoldExportRes, asp: ExportAspect): { width: number; height: number } => {
     if (asp === '9:16') {
@@ -3118,15 +3135,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     return { width: 1280, height: 720 };
   };
 
-
   // Director state
+  let videoMode: VideoMode = 'youtube';
   let promoActive = false;
   let promoPlaying = true;
   let promoTime = 0;
   let labelLang: LabelLang = lang === 'ar' ? 'ar' : 'en';
   let exportRes: MoldExportRes = '1080p';
-  type MoldExportAspect = ExportAspect | 'both';
-  let exportAspect: MoldExportAspect = 'both';
+  let exportAspect: ExportAspect = '16:9';
   let exportFps: ExportFps = 30;
   let includeMusic = true;
   let includeVoice = false;
@@ -3142,23 +3158,36 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   let savedFov = 36;
   let savedAspect = 16 / 9;
 
-  const promoBtn = document.createElement('button');
-  promoBtn.type = 'button';
-  promoBtn.className = 'cm01-btn cm01-btn-promo';
-  promoBtn.onclick = () => {
-    if (promoActive) stopPromo();
-    else startPromo(false);
+  const getActiveDuration = () => (videoMode === 'reel' ? REEL_DURATION : PROMO_DURATION);
+  const getActiveChapters = (): MoldChapterDef[] => (videoMode === 'reel' ? REEL_CHAPTERS : MOLD_CHAPTERS);
+  const getActiveChapterAt = (sec: number): MoldChapterDef => {
+    const dur = getActiveDuration();
+    const list = getActiveChapters();
+    const t = THREE.MathUtils.clamp(sec, 0, dur);
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (t >= list[i].startSec) return list[i];
+    }
+    return list[0];
   };
 
-  const recBtn = document.createElement('button');
-  recBtn.type = 'button';
-  recBtn.className = 'cm01-btn cm01-btn-rec';
-  recBtn.onclick = () => {
-    startPromo(true);
+  const ytBtn = document.createElement('button');
+  ytBtn.type = 'button';
+  ytBtn.className = 'cm01-btn cm01-btn-yt';
+  ytBtn.onclick = () => {
+    if (promoActive && videoMode === 'youtube') stopPromo();
+    else startPromo('youtube', false);
   };
-  stageRow.append(promoBtn, recBtn);
 
-  // Fullscreen Cinema Studio Shell (watch-parity layout)
+  const reelBtn = document.createElement('button');
+  reelBtn.type = 'button';
+  reelBtn.className = 'cm01-btn cm01-btn-reel';
+  reelBtn.onclick = () => {
+    if (promoActive && videoMode === 'reel') stopPromo();
+    else startPromo('reel', false);
+  };
+  stageRow.append(ytBtn, reelBtn);
+
+  // Fullscreen Cinema Studio Shell
   const cinemaEl = document.createElement('div');
   cinemaEl.className = 'cm01-cinema';
 
@@ -3169,7 +3198,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const recDot = document.createElement('span');
   recDot.className = 'cm01-rec-dot';
   const cineBadgeText = document.createElement('span');
-  cineBadgeText.textContent = 'CM-01  •  CINEMATIC DIRECTOR';
+  cineBadgeText.textContent = 'CM-01  •  YOUTUBE 16:9';
   cineBadge.append(recDot, cineBadgeText);
   const cineTopRight = document.createElement('div');
   cineTopRight.className = 'cm01-cine-grp';
@@ -3177,7 +3206,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   cineLensHud.className = 'cm01-cine-lens';
   const cineTopTime = document.createElement('span');
   cineTopTime.className = 'cm01-cine-time';
-  cineTopTime.textContent = '00:00 / 01:52';
+  cineTopTime.textContent = '00:00 / 02:40';
   const cineExitBtn = mkBtn(lang === 'ar' ? '✕ إغلاق' : '✕ Exit', () => stopPromo());
   cineTopRight.append(cineLensHud, cineTopTime, cineExitBtn);
   cineTop.append(cineBadge, cineTopRight);
@@ -3247,15 +3276,16 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     () => exportRes,
     (v) => { exportRes = v; clearReadyDownload(); }
   );
-  const aspSeg = makeSeg<MoldExportAspect>(
+  const modeSegTop = makeSeg<VideoMode>(
     [
-      { val: '16:9', label: '16:9 YouTube' },
-      { val: '9:16', label: '9:16 Reels' },
-      { val: 'both', label: '16:9 + 9:16' },
+      { val: 'youtube', label: 'YouTube 16:9' },
+      { val: 'reel', label: 'Reel 9:16' },
     ],
-    () => exportAspect,
-    (v) => { exportAspect = v; updatePreviewViewportSize(); clearReadyDownload(); syncDirectorUI(); }
+    () => videoMode,
+    (v) => { switchVideoMode(v); },
+    true
   );
+  cineTopRight.insertBefore(modeSegTop.wrap, cineLensHud);
   const fpsSeg = makeSeg<ExportFps>(
     [{ val: 30, label: '30 FPS' }, { val: 60, label: '60 FPS' }],
     () => exportFps,
@@ -3267,7 +3297,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     (v) => { labelLang = v; lastSpokenChapterId = ''; syncDirectorUI(); clearReadyDownload(); },
     true
   );
-  drawerLeft.append(resSeg.wrap, aspSeg.wrap, fpsSeg.wrap, langSegDrawer.wrap);
+  drawerLeft.append(resSeg.wrap, fpsSeg.wrap, langSegDrawer.wrap);
 
   const drawerRight = document.createElement('div');
   drawerRight.className = 'cm01-cine-grp';
@@ -3298,13 +3328,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
 
   const syncDrawerButtons = () => {
     resSeg.sync();
-    aspSeg.sync();
+    modeSegTop.sync();
     fpsSeg.sync();
     langSegDrawer.sync();
     langSegBar.sync();
   };
 
-  // Timeline Scrubber + 8 Clickable Chapter Buttons
+  // Timeline Scrubber + Dynamic Clickable Chapter Buttons (12 for YouTube, 11 for Reel)
   const cineScrub = document.createElement('div');
   cineScrub.className = 'cm01-cine-scrubber';
   const cineScrubFill = document.createElement('div');
@@ -3313,28 +3343,35 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     if (isExporting) return;
     const rect = cineScrub.getBoundingClientRect();
     const frac = THREE.MathUtils.clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-    promoTime = frac * PROMO_DURATION;
+    promoTime = frac * getActiveDuration();
     lastSpokenChapterId = '';
   };
 
   const chapterRow = document.createElement('div');
   chapterRow.className = 'cm01-cine-chapters';
   const chapterBtns = new Map<string, HTMLButtonElement>();
-  MOLD_CHAPTERS.forEach((ch) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'cm01-cine-chap';
-    b.onclick = () => {
-      if (isExporting) return;
-      promoTime = ch.startSec + 0.01;
-      lastSpokenChapterId = '';
-      promoPlaying = true;
-      cinemaAudio?.start(true);
-      syncDirectorUI();
-    };
-    chapterBtns.set(ch.id, b);
-    chapterRow.appendChild(b);
-  });
+  const rebuildChapterButtons = () => {
+    chapterRow.innerHTML = '';
+    chapterBtns.clear();
+    const uiLang = labelLang === 'en' ? 'en' : labelLang === 'fr' ? 'fr' : 'ar';
+    getActiveChapters().forEach((ch) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cm01-cine-chap';
+      b.textContent = `${ch.index} ${ch.title[uiLang]}`;
+      b.onclick = () => {
+        if (isExporting) return;
+        promoTime = ch.startSec + 0.01;
+        lastSpokenChapterId = '';
+        promoPlaying = true;
+        cinemaAudio?.start(true);
+        syncDirectorUI();
+      };
+      chapterBtns.set(ch.id, b);
+      chapterRow.appendChild(b);
+    });
+  };
+  rebuildChapterButtons();
 
   // Transport Bar (Play/Pause, Restart, Music, Voice, Label Language AR/EN/FR/OFF, Settings Drawer)
   const ctrlRow = document.createElement('div');
@@ -3347,7 +3384,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   cinePlayBtn.className = 'cm01-cine-export-btn';
   cinePlayBtn.onclick = () => {
     if (isExporting) return;
-    if (promoTime >= PROMO_DURATION - 0.05) { promoTime = 0; lastSpokenChapterId = ''; }
+    if (promoTime >= getActiveDuration() - 0.05) { promoTime = 0; lastSpokenChapterId = ''; }
     promoPlaying = !promoPlaying;
     if (promoPlaying && includeMusic) cinemaAudio?.start(true);
     syncDirectorUI();
@@ -3427,7 +3464,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
 
   const syncDirectorUI = () => {
     const uiLang = labelLang === 'en' ? 'en' : labelLang === 'fr' ? 'fr' : 'ar';
-    cineBadgeText.textContent = `CM-01  •  ${uiLang === 'ar' ? 'مخرج الإعلان السينمائي' : uiLang === 'fr' ? 'RÉALISATEUR CINÉMA' : 'CINEMATIC DIRECTOR'}`;
+    const isReel = videoMode === 'reel';
+    cineBadgeText.textContent = isReel
+      ? (uiLang === 'ar' ? 'CM-01  •  ريل عمودي 9:16 (45ث)' : uiLang === 'fr' ? 'CM-01  •  REEL 9:16 (45s)' : 'CM-01  •  REEL 9:16 (45s)')
+      : (uiLang === 'ar' ? 'CM-01  •  فيديو يوتيوب 16:9 (2:40)' : uiLang === 'fr' ? 'CM-01  •  YOUTUBE 16:9 (2:40)' : 'CM-01  •  YOUTUBE 16:9 (2:40)');
     cinePlayBtn.textContent = promoPlaying
       ? (uiLang === 'ar' ? '⏸ إيقاف' : uiLang === 'fr' ? '⏸ Pause' : '⏸ Pause')
       : (uiLang === 'ar' ? '▶ تشغيل' : uiLang === 'fr' ? '▶ Lire' : '▶ Play');
@@ -3438,24 +3478,26 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     cineMusicBtn.classList.toggle('active', includeMusic);
     cineVoiceBtn.textContent = uiLang === 'ar' ? '🎙 تعليق' : uiLang === 'fr' ? '🎙 Voix' : '🎙 Voice';
     cineVoiceBtn.classList.toggle('active', includeVoice);
-    cineSettingsBtn.textContent = uiLang === 'ar' ? '⚙ إعدادات الفيديو والتصدير' : uiLang === 'fr' ? '⚙ Paramètres & Export' : '⚙ Video & Export';
-    startExportBtn.textContent = exportAspect === 'both'
-      ? (uiLang === 'ar' ? 'إنشاء الفيديوهين (16:9 + 9:16)' : uiLang === 'fr' ? 'Exporter 16:9 + 9:16' : 'Render Both (16:9 + 9:16)')
-      : (uiLang === 'ar' ? `إنشاء فيديو ${exportAspect}` : uiLang === 'fr' ? `Exporter ${exportAspect}` : `Render ${exportAspect} Video`);
+    cineSettingsBtn.textContent = isReel
+      ? (uiLang === 'ar' ? '⬇ حفظ Reel' : uiLang === 'fr' ? '⬇ Exporter Reel' : '⬇ Export Reel')
+      : (uiLang === 'ar' ? '⬇ حفظ YouTube' : uiLang === 'fr' ? '⬇ Exporter YouTube' : '⬇ Export YouTube');
+    startExportBtn.textContent = isReel
+      ? (uiLang === 'ar' ? 'تصدير فيديو Reel (9:16)' : uiLang === 'fr' ? 'Exporter le Reel (9:16)' : 'Render Reel Video (9:16)')
+      : (uiLang === 'ar' ? 'تصدير فيديو YouTube (16:9)' : uiLang === 'fr' ? 'Exporter YouTube (16:9)' : 'Render YouTube Video (16:9)');
     cineProgCancel.textContent = uiLang === 'ar' ? 'إلغاء المعالجة' : uiLang === 'fr' ? 'Annuler' : 'Cancel';
     cineExitBtn.textContent = uiLang === 'ar' ? '✕ إغلاق' : uiLang === 'fr' ? '✕ Fermer' : '✕ Exit';
-    drawerNoteText.textContent = exportAspect === 'both'
+    drawerNoteText.textContent = isReel
       ? (uiLang === 'ar'
-        ? 'تصدير نسختين كاملتين متتاليتين: 16:9 لليوتيوب + 9:16 للريلز/تيك توك مع تأطير ذكي لكل مقاس.'
+        ? 'ريل عمودي سريع ومتقن (45 ثانية · 9:16) يغطي جميع المراحل بإطارات مصممة خصيصًا للهاتف.'
         : uiLang === 'fr'
-          ? 'Export double automatique : 16:9 YouTube + 9:16 Reels/TikTok avec cadrage adapté.'
-          : 'Exports both complete cuts sequentially: 16:9 YouTube + 9:16 Reels/TikTok with tailored framing.')
+          ? 'Reel vertical dynamique (45 s · 9:16) couvrant toutes les étapes avec cadrage mobile.'
+          : 'High-retention vertical Reel (45s · 9:16) covering every mold stage with portrait framing.')
       : (uiLang === 'ar'
-        ? 'معالجة إطار بإطار بدون تقطيع مع عدسة سينمائية وتسميات AR/EN/FR والموسيقى.'
+        ? 'فيلم هندسي متكامل لليوتيوب (2:40 · 16:9) يشمل جميع المراحل وجولة التعريف بالـ35 قطعة.'
         : uiLang === 'fr'
-          ? 'Rendu image par image fluide avec objectif cinéma, étiquettes AR/EN/FR et bande sonore.'
-          : 'Offline frame-by-frame smooth render with cinema lens grading, AR/EN/FR callouts & score.');
-    MOLD_CHAPTERS.forEach((ch) => {
+          ? 'Documentaire YouTube complet (2:40 · 16:9) avec toutes les étapes et les 35 pièces.'
+          : 'Full YouTube documentary (2:40 · 16:9) covering every stage plus the 35-part tour.');
+    getActiveChapters().forEach((ch) => {
       const b = chapterBtns.get(ch.id);
       if (b) b.textContent = `${ch.index} ${ch.title[uiLang]}`;
     });
@@ -3507,11 +3549,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       en: 'Flanged Guide Bushings (4×)',           ar: 'جلب التوجيه ذات الحافة البرونزية (×4)',     fr: 'Douilles de guidage à collerette (×4)' },
     { group: coolingFittingsGroup,  localMM: [PLATE_W * 0.5 + 50, 92, 28],  camDelta: [3.1, 1.1, 2.4],   fov: 24, spec: 'G1/4" Tapered Brass · NBR',
       en: 'A-Side Threaded Cooling Plugs (4×)',    ar: 'سدادات التبريد المسنّنة A (G1/4" ×4)',      fr: 'Bouchons de refroidissement G1/4" A (×4)' },
-    { group: eyeBoltGroup,          localMM: [0, 24.5, 0],                   camDelta: [2.8, 1.3, 2.8],   fov: 26, spec: 'DIN 580 · M10×1.5 Threaded',
+    { group: eyeBoltGroup,          localMM: [0, 12, 0],                     camDelta: [2.8, 1.2, 2.9],   fov: 27, spec: 'DIN 580 · M10×1.5 Threaded',
       en: 'Forged Lifting Eye-Bolt (M10×1.5)',     ar: 'حلقة الرفع المسنّنة المطروقة (M10×1.5)',   fr: 'Anneau de levage fileté (M10×1,5)' },
     { group: cavityPlateGroup,      localMM: [42, -22, 22],                 camDelta: [4.8, 1.8, 3.6],   fov: 33, spec: 'NAK80 · SPI A-1 Mirror',
       en: 'Mirror-Polished Cavity Plate (CAV-A)',  ar: 'لوح التجويف المصقول (CAV-A)',               fr: 'Plaque empreinte polie miroir (CAV-A)' },
-    { group: hornPinUnits[1].group, localMM: [54, -4, 16],                  camDelta: [3.0, 1.3, -2.6],  fov: 28, spec: 'SUJ2 Chrome · 20° Angle',
+    { group: hornPinUnits[1].group, localMM: [54, -4, 16],                  camDelta: [3.2, 1.3, 2.8],   fov: 28, spec: 'SUJ2 Chrome · 20° Angle',
       en: 'Angled Cam Horn Pins (3×)',             ar: 'أعمدة الكامة المائلة بزاوية 20° (×3)',      fr: 'Doigts de démoulage inclinés 20° (×3)' },
     // 12–17: Cam-Action Sliders & S-1 Sub-Components
     { group: topSliderBoltsGroup,   localMM: [21, 100, 22],                 camDelta: [2.6, 1.3, 2.6],   fov: 25, spec: 'SCM435 · M6×14',
@@ -3585,6 +3627,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // Populated immediately after `applyExplode` is declared below (avoids Temporal Dead Zone crash).
   let TOUR_WORLD_ANCHORS: THREE.Vector3[] = [];
   let PROMO_SPLINE_KEYS: PromoSplineKey[] = [];
+  let REEL_SPLINE_KEYS: PromoSplineKey[] = [];
   let initTourSpline: () => void = () => {};
 
   const catmullScalar = (p0: number, p1: number, p2: number, p3: number, u: number) => {
@@ -3606,15 +3649,16 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     return catmullScalar(p0[1], p1[1], p2[1], p3[1], u);
   };
   // Continuous parameter u (NO per-segment smoothstep!) guarantees constant silky camera flow with zero pauses!
-  const evalPromoSpline = (sec: number): PromoSplineKey => {
-    if (PROMO_SPLINE_KEYS.length === 0) initTourSpline();
-    const t = THREE.MathUtils.clamp(sec, PROMO_SPLINE_KEYS[0].t, PROMO_SPLINE_KEYS[PROMO_SPLINE_KEYS.length - 1].t);
+  const evalSplineKeys = (keys: PromoSplineKey[], sec: number): PromoSplineKey => {
+    if (keys.length === 0) initTourSpline();
+    const arr = keys.length > 0 ? keys : PROMO_SPLINE_KEYS;
+    const t = THREE.MathUtils.clamp(sec, arr[0].t, arr[arr.length - 1].t);
     let i = 0;
-    while (i < PROMO_SPLINE_KEYS.length - 2 && t > PROMO_SPLINE_KEYS[i + 1].t) i++;
-    const k0 = PROMO_SPLINE_KEYS[Math.max(0, i - 1)];
-    const k1 = PROMO_SPLINE_KEYS[i];
-    const k2 = PROMO_SPLINE_KEYS[i + 1];
-    const k3 = PROMO_SPLINE_KEYS[Math.min(PROMO_SPLINE_KEYS.length - 1, i + 2)];
+    while (i < arr.length - 2 && t > arr[i + 1].t) i++;
+    const k0 = arr[Math.max(0, i - 1)];
+    const k1 = arr[i];
+    const k2 = arr[i + 1];
+    const k3 = arr[Math.min(arr.length - 1, i + 2)];
     const u = THREE.MathUtils.clamp((t - k1.t) / Math.max(0.001, k2.t - k1.t), 0, 1);
     return {
       t,
@@ -3628,10 +3672,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         catmullScalar(k0.tgt[1], k1.tgt[1], k2.tgt[1], k3.tgt[1], u),
         catmullScalar(k0.tgt[2], k1.tgt[2], k2.tgt[2], k3.tgt[2], u),
       ],
-      fov: THREE.MathUtils.clamp(catmullScalar(k0.fov, k1.fov, k2.fov, k3.fov, u), 20, 44),
+      fov: THREE.MathUtils.clamp(catmullScalar(k0.fov, k1.fov, k2.fov, k3.fov, u), 20, 48),
       dof: THREE.MathUtils.clamp(catmullScalar(k0.dof, k1.dof, k2.dof, k3.dof, u), 0.0, 0.40),
       ex: THREE.MathUtils.clamp(THREE.MathUtils.lerp(k1.ex, k2.ex, u), 0, 1),
     };
+  };
+  const evalActiveSpline = (sec: number): PromoSplineKey => {
+    if (PROMO_SPLINE_KEYS.length === 0 || REEL_SPLINE_KEYS.length === 0) initTourSpline();
+    return evalSplineKeys(videoMode === 'reel' ? REEL_SPLINE_KEYS : PROMO_SPLINE_KEYS, sec);
   };
 
   const CASE_ROT_Y_KEYS: [number, number][] = [
@@ -3786,32 +3834,45 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     endAlpha: 0,
   };
 
+  // Physically realistic 3-step crane hook unloading: seat -> slight slack + slide -Z clear of eye-bolt -> hoist +Y
+  const applyCraneUnhookMotion = (u: number, dropEnd: number, unhookStart: number, unhookEnd: number, liftStart: number) => {
+    const drop = stageEase(u, 0.0, dropEnd);
+    const slack = stageEase(u, dropEnd, unhookStart) * (1 - stageEase(u, liftStart, Math.min(1, liftStart + 0.14)));
+    const unhookZ = stageEase(u, unhookStart, unhookEnd);
+    const liftHook = stageEase(u, liftStart, 1.0);
+    moldRoot.position.y = (1 - drop) * 2.1;
+    craneHookGroup.position.set(0, (1 - drop) * 2.1 - slack * 0.06 + liftHook * 2.4, -unhookZ * 0.44);
+  };
+
   const applyPromoFrame = (t: number) => {
-    const s = THREE.MathUtils.clamp(t, 0, PROMO_DURATION);
-    const ch = getMoldChapterAt(s);
+    const isReel = videoMode === 'reel';
+    const activeDur = getActiveDuration();
+    const s = THREE.MathUtils.clamp(t, 0, activeDur);
+    const ch = getActiveChapterAt(s);
     const textLang: 'ar' | 'en' | 'fr' = labelLang === 'en' ? 'en' : labelLang === 'fr' ? 'fr' : 'ar';
     const fmt = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
-    cineTopTime.textContent = `${fmt(s)} / ${fmt(PROMO_DURATION)}`;
-    cineScrubFill.style.width = `${(s / PROMO_DURATION) * 100}%`;
+    cineTopTime.textContent = `${fmt(s)} / ${fmt(activeDur)}`;
+    cineScrubFill.style.width = `${(s / activeDur) * 100}%`;
     chapterBtns.forEach((b, id) => b.classList.toggle('active', id === ch.id));
 
-    const inWorkbench = s >= 4.5 && s < 11.5;
-    const inClosing = s >= 11.5 && s < 17.5;
-    const inPressLoad = s >= 120.5 && s < 127.5;
-    const inInjection = s >= 127.5 && s < 141.5;
-    const inEjection = s >= 141.5 && s < 149.5;
-    const inQc = s >= 149.5 && s < 156.5;
-    const inSignature = s >= 156.5;
+    const inHero      = isReel ? (s < 3.0)               : (s < 4.5);
+    const inWorkbench = isReel ? (s >= 3.0 && s < 5.0)   : (s >= 4.5 && s < 11.5);
+    const inClosing   = isReel ? (s >= 5.0 && s < 7.0)   : (s >= 11.5 && s < 17.5);
+    const inPressLoad = isReel ? (s >= 25.0 && s < 28.5) : (s >= 120.5 && s < 127.5);
+    const inInjection = isReel ? (s >= 28.5 && s < 36.5) : (s >= 127.5 && s < 141.5);
+    const inEjection  = isReel ? (s >= 36.5 && s < 40.5) : (s >= 141.5 && s < 149.5);
+    const inQc        = isReel ? (s >= 40.5 && s < 43.2) : (s >= 149.5 && s < 156.5);
+    const inSignature = isReel ? (s >= 43.2)             : (s >= 156.5);
 
     resetTransforms(!inInjection);
     pressGroup.visible = inPressLoad || inInjection || inEjection;
     moldedCaseGroup.visible = !(inWorkbench || inClosing || inPressLoad);
 
-    // Single continuous cinema camera, target, focal length, and DoF evaluation across the full 160 s film!
-    const sp = evalPromoSpline(s);
+    const sp = evalActiveSpline(s);
     const isVertical = camera.aspect < 0.72;
-    const aspectPull = isVertical ? 1.56 : camera.aspect < 0.85 ? 1.48 : camera.aspect < 1.35 ? 1.18 : 1.0;
-    camera.fov = Math.min(48, sp.fov + (isVertical ? 3.5 : 0));
+    // Reel spline is authored natively for 9:16 vertical phone framing (aspectPull = 1.0).
+    const aspectPull = isReel ? 1.0 : (isVertical ? 1.56 : camera.aspect < 0.85 ? 1.48 : camera.aspect < 1.35 ? 1.18 : 1.0);
+    camera.fov = Math.min(48, sp.fov + (!isReel && isVertical ? 3.5 : 0));
     camera.updateProjectionMatrix();
     camera.position.set(sp.pos[0] * aspectPull, sp.pos[1], sp.pos[2] * aspectPull);
     controls.target.set(sp.tgt[0], sp.tgt[1], sp.tgt[2]);
@@ -3832,12 +3893,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     let flareColor: 'cyan' | 'amber' = 'amber';
     let flareAlpha = 0;
 
-    if (s < 4.5) {
+    if (inHero) {
+      const heroDur = isReel ? 3.0 : 4.5;
       flareColor = 'amber';
-      flareAlpha = THREE.MathUtils.lerp(0.16, 0.04, s / 4.5);
+      flareAlpha = THREE.MathUtils.lerp(0.16, 0.04, s / heroDur);
     } else if (inWorkbench) {
-      // Chapter 02 / Stage 1: Mold Halves Open on Workbench + Slider Actuation Test
-      const u = THREE.MathUtils.clamp((s - 4.5) / 7.0, 0, 1);
+      const t0 = isReel ? 3.0 : 4.5;
+      const dur = isReel ? 2.0 : 7.0;
+      const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
       bSideMaster.position.set(-5.8, 0, -0.4);
       const slideWave = Math.sin(u * Math.PI);
       sliderTopGroup.position.y = slideWave * 16 * MM;
@@ -3846,29 +3909,28 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       processMode = 'ejection';
       processStrokeMM = slideWave * 16;
       processPct = u;
-      processAlpha = Math.min(stageEase(s, 4.5, 5.1), 1 - stageEase(s, 10.9, 11.5));
+      processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       injectionStatus = textLang === 'ar' ? 'فحص نصفي القالب والمنزلقات' : textLang === 'fr' ? 'Inspection des demi-moules' : 'Open Mold Halves & Slider Check';
       processSub = textLang === 'ar' ? 'التحقق من سلاسة حركة المنزلقات الثلاثة والتجاويف' : textLang === 'fr' ? 'Vérification des 3 tiroirs et empreintes polies' : 'Verifying all 3 cam sliders & mirror cavity faces';
     } else if (inClosing) {
-      // Chapter 03 / Stage 2: Sliding & Closing B-Side Flush onto 4 Chrome Guide Pillars
-      const u = THREE.MathUtils.clamp((s - 11.5) / 6.0, 0, 1);
+      const t0 = isReel ? 5.0 : 11.5;
+      const dur = isReel ? 2.0 : 6.0;
+      const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
       const slideIn = stageEase(u, 0.0, 0.50);
       const closeZ = stageEase(u, 0.46, 0.92);
       bSideMaster.position.set(-(1 - slideIn) * 5.8, 0, -(1 - closeZ) * 125 * MM);
       processMode = 'ejection';
       processStrokeMM = (1 - closeZ) * 125;
       processPct = u;
-      processAlpha = Math.min(stageEase(s, 11.5, 12.1), 1 - stageEase(s, 16.9, 17.5));
+      processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       injectionStatus = textLang === 'ar' ? 'إغلاق القالب على أعمدة التوجيه' : textLang === 'fr' ? 'Fermeture sur colonnes' : 'Closing onto Guide Pillars';
       processSub = textLang === 'ar' ? 'محاذاة صفرية دقيقة عبر الأعمدة الكرومية الأربعة' : textLang === 'fr' ? 'Alignement précis sur 4 colonnes SUJ2' : 'Zero-gap alignment along 4 hard-chrome SUJ2 pillars';
     } else if (inPressLoad) {
-      // Chapter 08 / Stage 3: Overhead Crane Hook Loading + 8 Blue Hydraulic Press Clamps Locking
-      const u = THREE.MathUtils.clamp((s - 120.5) / 7.0, 0, 1);
-      const drop = stageEase(u, 0.0, 0.52);
-      const liftHook = stageEase(u, 0.62, 1.0);
-      const clamp = stageEase(u, 0.48, 0.88);
-      moldRoot.position.y = (1 - drop) * 2.1;
-      craneHookGroup.position.y = (1 - drop) * 2.1 + liftHook * 2.4;
+      const t0 = isReel ? 25.0 : 120.5;
+      const dur = isReel ? 3.5 : 7.0;
+      const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
+      applyCraneUnhookMotion(u, 0.46, 0.52, 0.70, 0.68);
+      const clamp = stageEase(u, 0.44, 0.84);
       blueClamps.forEach((cg, idx) => {
         const spC = clampSpecs[idx];
         cg.position.set(spC.x + spC.side * (1 - clamp) * 0.85, spC.y, spC.z);
@@ -3876,19 +3938,20 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       processMode = 'ejection';
       processStrokeMM = clamp * 100;
       processPct = u;
-      processAlpha = Math.min(stageEase(s, 120.5, 121.1), 1 - stageEase(s, 126.9, 127.5));
+      processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       injectionStatus = textLang === 'ar' ? 'التركيب في المكبس وقفل المشابك' : textLang === 'fr' ? 'Chargement & bridage presse' : 'Crane Loading & Hydraulic Clamping';
-      processSub = textLang === 'ar' ? 'إنزال القالب وقفل المشابك الهيدروليكية الثمانية' : textLang === 'fr' ? 'Descente au palan et verrouillage des 8 brides' : 'Overhead crane seating & 8 blue clamps locked flush';
+      processSub = textLang === 'ar' ? 'إنزال القالب وفك الخطاف وقفل المشابك الثمانية' : textLang === 'fr' ? 'Descente au palan, décrochage et 8 brides' : 'Crane seating, hook clear & 8 clamps locked';
     } else if (inInjection) {
-      // Chapter 09 / Stage 4: Live X-Ray Injection, Progressive Cavity Fill & Thermal Cooling INSIDE Press!
-      const injU = THREE.MathUtils.clamp((s - 127.5) / 14.0, 0, 1);
-      craneHookGroup.position.y = 2.4;
+      const t0 = isReel ? 28.5 : 127.5;
+      const dur = isReel ? 8.0 : 14.0;
+      const injU = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
+      craneHookGroup.position.set(0, 2.4, -0.44);
       const injInfo = applyInjectionPhase(injU, true, s);
       processMode = 'injection';
       processTempC = injInfo.tempC;
       processPressMPa = injInfo.pressMPa;
       processPct = injU;
-      processAlpha = Math.min(stageEase(s, 127.5, 128.1), 1 - stageEase(s, 140.9, 141.5));
+      processAlpha = Math.min(stageEase(s, t0, t0 + 0.5), 1 - stageEase(s, t0 + dur - 0.5, t0 + dur));
 
       const hotWeight = stageEase(injU, 0.12, 0.45) * (1 - stageEase(injU, 0.70, 0.92));
       const coolWeight = stageEase(injU, 0.68, 0.86) * (1 - stageEase(injU, 0.92, 1.0));
@@ -3911,9 +3974,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         processSub = textLang === 'ar' ? 'استخراج الحرارة عبر قنوات المياه واستعادة الفولاذ' : textLang === 'fr' ? 'Extraction thermique et retour à l’acier' : 'Water-channel heat extraction & steel restore';
       }
     } else if (inEjection) {
-      // Chapter 10 / Stage 5: Automatic Press Mold Opening, 20° Sliders & Real 22.0 mm Ejection Stroke
-      const ejU = THREE.MathUtils.clamp((s - 141.5) / 8.0, 0, 1);
-      craneHookGroup.position.y = 2.4;
+      const t0 = isReel ? 36.5 : 141.5;
+      const dur = isReel ? 4.0 : 8.0;
+      const ejU = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
+      craneHookGroup.position.set(0, 2.4, -0.44);
       const op = stageEase(ejU, 0.0, 0.44);
       const ej = stageEase(ejU, 0.46, 0.86);
       const openDist = op * 145 * MM;
@@ -3939,7 +4003,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       processMode = 'ejection';
       processStrokeMM = ejMM;
       processPct = ejU;
-      processAlpha = Math.min(stageEase(s, 141.5, 142.0), 1 - stageEase(s, 148.9, 149.5));
+      processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       if (ejU < 0.46) {
         injectionStatus = textLang === 'ar' ? 'فتح المكبس وسحب المنزلقات' : textLang === 'fr' ? 'Ouverture presse & retrait tiroirs' : 'Press Opening & Slider Retraction';
         processSub = textLang === 'ar' ? 'مسامير الكام المائلة بزاوية 20° تسحب المنزلقات الثلاثة' : textLang === 'fr' ? 'Doigts inclinés à 20° libérant les 3 tiroirs' : 'Moving platen & 20° horn pins withdraw 3 sliders';
@@ -3948,12 +4012,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         processSub = textLang === 'ar' ? 'انضغاط النوابض الحلزونية الأربعة وتحرير الغلاف الشفاف' : textLang === 'fr' ? 'Compression des 4 ressorts et libération de la coque' : '4 helical return springs compress to release case';
       }
     } else if (inQc || inSignature) {
-      // Chapters 11 & 12 / Stage 6: Finished Clear Smartphone Case Optical QC Macro Inspection + Signature
-      const qcU = THREE.MathUtils.clamp((s - 149.5) / 10.5, 0, 1);
+      const t0 = isReel ? 40.5 : 149.5;
+      const dur = isReel ? 4.5 : 10.5;
+      const qcU = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
       setMoldHalvesVisible(false);
       moldedCaseGroup.visible = true;
       moldedCaseGroup.position.set(0, 0, 0);
-      moldedCaseGroup.rotation.y = Math.sin(qcU * Math.PI * 2) * 0.72;
+      moldedCaseGroup.rotation.y = Math.sin(qcU * Math.PI * 2) * (isReel ? 0.92 : 0.72);
       moldedCaseGroup.rotation.x = Math.sin(qcU * Math.PI) * -0.14;
       flareColor = 'amber';
       flareAlpha = 0.14;
@@ -3961,24 +4026,35 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         processMode = 'ejection';
         processStrokeMM = 1.8;
         processPct = qcU;
-        processAlpha = Math.min(stageEase(s, 149.5, 150.1), 1 - stageEase(s, 155.9, 156.5));
+        processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + (isReel ? 2.7 : 7.0) - 0.4, t0 + (isReel ? 2.7 : 7.0)));
         injectionStatus = textLang === 'ar' ? 'فحص الجودة البصري للغلاف الشفاف' : textLang === 'fr' ? 'Contrôle qualité optique final' : 'Optical QC Macro Inspection';
         processSub = textLang === 'ar' ? 'سماكة الجدار 1.8 ملم — شفافية PC/TPU بدون شوائب' : textLang === 'fr' ? 'Paroi 1,8 mm — clarté optique PC/TPU parfaite' : '1.8 mm optical wall — crystal-clear PC/TPU finish';
       }
     } else {
-      // Chapters 04–07: Complete Sequential Disassembly -> Exploded -> 35-Part Tour -> Reverse Reassembly
       let exVal = 0;
-      if (s >= 17.5 && s < 37.5) {
-        exVal = stageEase(s, 17.5, 37.5);
-      } else if (s >= 37.5 && s < 111.5) {
-        exVal = 1.0;
-      } else if (s >= 111.5 && s < 120.5) {
-        exVal = 1.0 - stageEase(s, 111.5, 120.5);
+      if (isReel) {
+        if (s >= 7.0 && s < 16.0) {
+          exVal = stageEase(s, 7.0, 16.0);
+        } else if (s >= 16.0 && s < 19.0) {
+          exVal = 1.0;
+        } else if (s >= 19.0 && s < 25.0) {
+          exVal = 1.0 - stageEase(s, 19.0, 25.0);
+        }
+      } else {
+        if (s >= 17.5 && s < 37.5) {
+          exVal = stageEase(s, 17.5, 37.5);
+        } else if (s >= 37.5 && s < 111.5) {
+          exVal = 1.0;
+        } else if (s >= 111.5 && s < 120.5) {
+          exVal = 1.0 - stageEase(s, 111.5, 120.5);
+        }
       }
       applyExplode(exVal);
     }
 
-    const endAlpha = s >= 156.8 ? stageEase(s, 156.8, 158.2) : 0;
+    const endAlpha = isReel
+      ? (s >= 43.2 ? stageEase(s, 43.2, 44.1) : 0)
+      : (s >= 156.8 ? stageEase(s, 156.8, 158.2) : 0);
 
     currentPromoState = {
       chapterIndex: ch.index,
@@ -4106,10 +4182,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
 
-    // 4. Single clean engineering pointer label during the 35-component identification tour (41.5s -> 111.5s)
-    const activeTour = findActiveTourPart(timeSec);
-    if (activeTour && mode !== 'off') {
-      drawTourPointerLabel(ctx, W, H, activeTour.index, activeTour.part, activeTour.alpha, mode);
+    // 4. Single clean engineering pointer label during the YouTube 35-component tour (41.5s -> 111.5s)
+    if (videoMode === 'youtube' && mode !== 'off') {
+      const activeTour = findActiveTourPart(timeSec);
+      if (activeTour) {
+        drawTourPointerLabel(ctx, W, H, activeTour.index, activeTour.part, activeTour.alpha, mode);
+      }
     }
 
     // 5. Clean closing signature card after complete manufacturing documentary (156.8s -> 160.0s)
@@ -4138,30 +4216,30 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   };
 
   const updatePreviewViewportSize = () => {
-    if (exportAspect === '9:16') {
-      const dims = getMoldExportDims('1080p', '9:16');
-      const s = Math.min(1, 1280 / Math.max(dims.width, dims.height));
-      const pw = Math.round(dims.width * s);
-      const ph = Math.round(dims.height * s);
-      cinePreviewCanvas.width = pw;
-      cinePreviewCanvas.height = ph;
-      cinePreviewCanvas.style.height = '100%';
-      cinePreviewCanvas.style.width = 'auto';
-      camera.aspect = pw / ph;
-      camera.updateProjectionMatrix();
-      renderer.setSize(pw, ph, false);
-      return;
-    }
-    // Full-frame edge-to-edge live preview matched to exact viewport aspect (zero borders, zero stretching, zero cropping!)
-    const vw = Math.max(320, cineViewport.clientWidth || viewport.clientWidth || window.innerWidth);
-    const vh = Math.max(240, cineViewport.clientHeight || viewport.clientHeight || window.innerHeight);
-    const s = Math.min(1, 1280 / Math.max(vw, vh));
-    const pw = Math.max(320, Math.round(vw * s));
-    const ph = Math.max(240, Math.round(vh * s));
+    const dims = getMoldExportDims('1080p', exportAspect);
+    const s = Math.min(1, 1280 / Math.max(dims.width, dims.height));
+    const pw = Math.round(dims.width * s);
+    const ph = Math.round(dims.height * s);
     cinePreviewCanvas.width = pw;
     cinePreviewCanvas.height = ph;
-    cinePreviewCanvas.style.width = '100%';
-    cinePreviewCanvas.style.height = '100%';
+    if (exportAspect === '9:16') {
+      cinePreviewCanvas.style.height = '100%';
+      cinePreviewCanvas.style.width = 'auto';
+      cinePreviewCanvas.style.maxWidth = '100%';
+      cinePreviewCanvas.style.maxHeight = '100%';
+    } else {
+      const vw = Math.max(320, cineViewport.clientWidth || viewport.clientWidth || window.innerWidth);
+      const vh = Math.max(240, cineViewport.clientHeight || viewport.clientHeight || window.innerHeight);
+      if (vw / vh >= 16 / 9) {
+        cinePreviewCanvas.style.height = '100%';
+        cinePreviewCanvas.style.width = 'auto';
+      } else {
+        cinePreviewCanvas.style.width = '100%';
+        cinePreviewCanvas.style.height = 'auto';
+      }
+      cinePreviewCanvas.style.maxWidth = '100%';
+      cinePreviewCanvas.style.maxHeight = '100%';
+    }
     camera.aspect = pw / ph;
     camera.updateProjectionMatrix();
     renderer.setSize(pw, ph, false);
@@ -4184,9 +4262,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     stageIdx: number,
     stageCount: number
   ): Promise<{ blob: Blob; ext: 'mp4' | 'webm' }> {
+    const activeDur = getActiveDuration();
     const { width, height } = getMoldExportDims(exportRes, asp);
-    const totalFrames = Math.ceil(PROMO_DURATION * exportFps);
-    const prefix = stageCount > 1 ? `[${stageIdx}/${stageCount} · ${asp}] ` : `[${asp}] `;
+    const totalFrames = Math.ceil(activeDur * exportFps);
+    const prefix = stageCount > 1 ? `[${stageIdx}/${stageCount} · ${asp}] ` : `[${videoMode === 'reel' ? 'REEL 9:16' : 'YOUTUBE 16:9'}] `;
 
     const offCanvas = document.createElement('canvas');
     offCanvas.width = width;
@@ -4263,7 +4342,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         for (let i = 0; i < totalFrames; i++) {
           if (controller.signal.aborted) { vEnc.close(); aEnc?.close(); throw new DOMException('Aborted', 'AbortError'); }
           if (encErr) throw encErr;
-          const tSec = Math.min(PROMO_DURATION, i / exportFps);
+          const tSec = Math.min(activeDur, i / exportFps);
           promoTime = tSec;
           applyPromoFrame(tSec);
           renderer.render(scene, camera);
@@ -4337,7 +4416,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     const stepMs = 1000 / exportFps;
     for (let i = 0; i < totalFrames; i++) {
       if (controller.signal.aborted) { mr.stop(); await stopped; throw new DOMException('Aborted', 'AbortError'); }
-      const tSec = Math.min(PROMO_DURATION, i / exportFps);
+      const tSec = Math.min(activeDur, i / exportFps);
       promoTime = tSec;
       applyPromoFrame(tSec);
       renderer.render(scene, camera);
@@ -4359,7 +4438,9 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     if (isExporting) return;
     clearReadyDownload();
     const uiLang = labelLang === 'en' ? 'en' : labelLang === 'fr' ? 'fr' : 'ar';
-    const aspects: ExportAspect[] = exportAspect === 'both' ? ['16:9', '9:16'] : [exportAspect];
+    const asp: ExportAspect = videoMode === 'reel' ? '9:16' : '16:9';
+    const activeDur = getActiveDuration();
+    const activeChapters = getActiveChapters();
     const controller = new AbortController();
     exportAbort = controller;
 
@@ -4367,12 +4448,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     promoPlaying = false;
     cinemaAudio?.setMuted(true);
     recDot.classList.add('on');
-    recBtn.classList.add('active');
     startExportBtn.disabled = true;
     cineProgCard.classList.add('open');
 
     try {
-      // Pre-render the cinematic soundtrack once so dual 16:9 + 9:16 exports stay fast & identical
       let audioBuf: AudioBuffer | null = null;
       let aCfg: AudioEncoderConfig | null = null;
       if (supportsWebCodecsMp4() && includeMusic && typeof AudioEncoder !== 'undefined') {
@@ -4387,50 +4466,29 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         if (aCfg) {
           cineProgLabel.textContent = uiLang === 'ar' ? 'جارٍ تحضير الموسيقى التصويرية…' : uiLang === 'fr' ? 'Préparation de la bande sonore…' : 'Rendering cinematic score…';
           audioBuf = await renderCinematicScoreOffline(
-            PROMO_DURATION,
-            MOLD_CHAPTERS.map((c) => ({ id: c.id, startSec: c.startSec })),
+            activeDur,
+            activeChapters.map((c) => ({ id: c.id, startSec: c.startSec })),
             sampleRate
           );
         }
       }
 
-      const outputs: { asp: ExportAspect; blob: Blob; ext: 'mp4' | 'webm' }[] = [];
-      for (let idx = 0; idx < aspects.length; idx++) {
-        const asp = aspects[idx];
-        const res = await renderAspectVideoBlob(asp, controller, uiLang, audioBuf, aCfg, idx + 1, aspects.length);
-        outputs.push({ asp, blob: res.blob, ext: res.ext });
-      }
-
-      if (outputs.length >= 1) {
-        const first = outputs[0];
-        exportDownloadUrl = URL.createObjectURL(first.blob);
-        const mb1 = (first.blob.size / (1024 * 1024)).toFixed(1);
-        downloadLink.href = exportDownloadUrl;
-        downloadLink.download = `CM-01-ABDELKADER-BAHRI-${exportRes}-${first.asp.replace(':', 'x')}-${exportFps}fps-${labelLang}.${first.ext}`;
-        downloadLink.textContent = uiLang === 'ar'
-          ? `⬇ حفظ ${first.asp} (${mb1} MB)`
-          : uiLang === 'fr'
-            ? `⬇ Télécharger ${first.asp} (${mb1} MB)`
-            : `⬇ Download ${first.asp} (${mb1} MB)`;
-        downloadLink.style.display = 'inline-flex';
-      }
-      if (outputs.length >= 2) {
-        const second = outputs[1];
-        exportDownloadUrl2 = URL.createObjectURL(second.blob);
-        const mb2 = (second.blob.size / (1024 * 1024)).toFixed(1);
-        downloadLink2.href = exportDownloadUrl2;
-        downloadLink2.download = `CM-01-ABDELKADER-BAHRI-${exportRes}-${second.asp.replace(':', 'x')}-${exportFps}fps-${labelLang}.${second.ext}`;
-        downloadLink2.textContent = uiLang === 'ar'
-          ? `⬇ حفظ ${second.asp} (${mb2} MB)`
-          : uiLang === 'fr'
-            ? `⬇ Télécharger ${second.asp} (${mb2} MB)`
-            : `⬇ Download ${second.asp} (${mb2} MB)`;
-        downloadLink2.style.display = 'inline-flex';
-      }
+      const res = await renderAspectVideoBlob(asp, controller, uiLang, audioBuf, aCfg, 1, 1);
+      exportDownloadUrl = URL.createObjectURL(res.blob);
+      const mb1 = (res.blob.size / (1024 * 1024)).toFixed(1);
+      const tag = videoMode === 'reel' ? 'REEL-9x16' : 'YOUTUBE-16x9';
+      downloadLink.href = exportDownloadUrl;
+      downloadLink.download = `CM-01-${tag}-${exportRes}-${exportFps}fps-${labelLang}.${res.ext}`;
+      downloadLink.textContent = uiLang === 'ar'
+        ? `⬇ حفظ ${videoMode === 'reel' ? 'Reel' : 'YouTube'} (${mb1} MB)`
+        : uiLang === 'fr'
+          ? `⬇ Télécharger ${videoMode === 'reel' ? 'Reel' : 'YouTube'} (${mb1} MB)`
+          : `⬇ Download ${videoMode === 'reel' ? 'Reel' : 'YouTube'} (${mb1} MB)`;
+      downloadLink.style.display = 'inline-flex';
       startExportBtn.style.display = 'none';
-      drawerStatus.textContent = outputs.length === 2
-        ? (uiLang === 'ar' ? '✓ النسختان 16:9 و 9:16 جاهزتان للتحميل' : uiLang === 'fr' ? '✓ 16:9 et 9:16 prêts à télécharger' : '✓ Both 16:9 & 9:16 videos ready')
-        : (uiLang === 'ar' ? '✓ فيديو سلس جاهز للتحميل' : uiLang === 'fr' ? '✓ Vidéo prête à télécharger' : '✓ Smooth video ready');
+      drawerStatus.textContent = videoMode === 'reel'
+        ? (uiLang === 'ar' ? '✓ فيديو Reel 9:16 جاهز للتحميل' : uiLang === 'fr' ? '✓ Reel 9:16 prêt à télécharger' : '✓ Reel 9:16 video ready')
+        : (uiLang === 'ar' ? '✓ فيديو YouTube 16:9 جاهز للتحميل' : uiLang === 'fr' ? '✓ Vidéo YouTube 16:9 prête' : '✓ YouTube 16:9 video ready');
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
         drawerStatus.textContent = err instanceof Error ? err.message : 'Export error';
@@ -4441,7 +4499,6 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       startExportBtn.disabled = false;
       cineProgCard.classList.remove('open');
       recDot.classList.remove('on');
-      recBtn.classList.remove('active');
       cinemaAudio?.setMuted(!includeMusic);
       if (promoActive) updatePreviewViewportSize();
     }
@@ -4463,7 +4520,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     cinemaEl.classList.remove('chrome-on');
     root.classList.remove('cinema-mode');
     cinemaEl.classList.remove('open');
-    promoBtn.classList.remove('active');
+    ytBtn.classList.remove('active');
+    reelBtn.classList.remove('active');
     camera.fov = savedFov;
     onResize();
     resetTransforms();
@@ -4471,7 +4529,31 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     syncLanguage();
   }
 
-  function startPromo(openExportPanel: boolean) {
+  function switchVideoMode(mode: VideoMode) {
+    if (isExporting) return;
+    videoMode = mode;
+    exportAspect = mode === 'reel' ? '9:16' : '16:9';
+    promoTime = 0;
+    lastSpokenChapterId = '';
+    clearReadyDownload();
+    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+    rebuildChapterButtons();
+    ytBtn.classList.toggle('active', promoActive && videoMode === 'youtube');
+    reelBtn.classList.toggle('active', promoActive && videoMode === 'reel');
+    if (promoActive) {
+      promoPlaying = true;
+      if (includeMusic) cinemaAudio?.start(true);
+      updatePreviewViewportSize();
+      applyPromoFrame(0);
+    }
+    syncDirectorUI();
+    syncLanguage();
+    pokeCinemaChrome();
+  }
+
+  function startPromo(mode: VideoMode, openExportPanel = false) {
+    videoMode = mode;
+    exportAspect = mode === 'reel' ? '9:16' : '16:9';
     cadCycleActive = false;
     autoPlaySequence = false;
     activeStage = 0;
@@ -4495,6 +4577,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     showSettingsDrawer = openExportPanel;
     cineDrawer.classList.toggle('open', showSettingsDrawer);
     cineSettingsBtn.classList.toggle('active', showSettingsDrawer);
+    clearReadyDownload();
+    rebuildChapterButtons();
 
     if (typeof document !== 'undefined' && document.fonts?.load) {
       void Promise.all([
@@ -4503,14 +4587,17 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       ]).catch(() => {});
     }
 
+    cinemaAudio?.stop();
     cinemaAudio = new CinematicAudio();
     if (includeMusic && promoPlaying) cinemaAudio.start(true);
     else cinemaAudio.setMuted(!includeMusic);
 
     root.classList.add('cinema-mode');
     cinemaEl.classList.add('open');
-    promoBtn.classList.add('active');
+    ytBtn.classList.toggle('active', mode === 'youtube');
+    reelBtn.classList.toggle('active', mode === 'reel');
     updatePreviewViewportSize();
+    applyPromoFrame(0);
     syncDirectorUI();
     syncLanguage();
     pokeCinemaChrome();
@@ -4683,12 +4770,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     langBtn.textContent = lang === 'ar' ? 'EN' : 'عربي';
     expLabel.textContent = lang === 'ar' ? 'التفكيك:' : 'Explode:';
     cadBtn.textContent = lang === 'ar' ? 'حواف CAD' : 'CAD Edges';
-    promoBtn.textContent = promoActive
-      ? (lang === 'ar' ? '⏹ إيقاف الإعلان' : '⏹ Stop Cinema')
-      : (lang === 'ar' ? '🎬 فيديو إعلاني' : '🎬 Cinema Ad');
-    recBtn.textContent = isExporting
-      ? (lang === 'ar' ? '⏺ جارٍ التصدير...' : '⏺ Exporting...')
-      : (lang === 'ar' ? '⚙ تصدير فيديو' : '⚙ Export Video');
+    ytBtn.textContent = promoActive && videoMode === 'youtube' ? '⏹ YouTube' : '▶ YouTube';
+    reelBtn.textContent = promoActive && videoMode === 'reel' ? '⏹ Reel' : '▶ Reel';
     syncDirectorUI();
     CAMERA_PRESETS.forEach((p) => { const b = presetBtns.get(p.id); if (b) b.textContent = p.label[lang]; });
     ([1, 2, 3, 4, 5, 6] as StageId[]).forEach((sid) => {
@@ -4750,7 +4833,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     const sLocBolts     = stageEase(p, 0.04, 0.24);
     const sRearBolts    = stageEase(p, 0.00, 0.24);
     const sRearWashers  = stageEase(p, 0.08, 0.28);
-    const sEyeBolt      = stageEase(p, 0.06, 0.28);
+    const sEyeBolt      = stageEase(p, 0.02, 0.22);
     const sCooling      = stageEase(p, 0.12, 0.36);
 
     // Phase 2: Front Clamping Plates, Locating Ring & Sprue Bushing
@@ -4758,11 +4841,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     const sSprue        = stageEase(p, 0.18, 0.42);
     const sTopClamp     = stageEase(p, 0.22, 0.46);
 
-    // Phase 3: Guide Components & Mold Opening
-    const sBushings     = stageEase(p, 0.28, 0.50);
+    // Phase 3: Guide Components & Mold Opening (SUPP-P clears rearward before guide pillars withdraw; flanged bushings exit -Z parting face after open!)
+    const sBushings     = stageEase(p, 0.40, 0.64);
     const sCavPlate     = stageEase(p, 0.32, 0.54);
     const sBOpen        = stageEase(p, 0.34, 0.58);
-    const sGuidePillars = stageEase(p, 0.42, 0.66);
+    const sGuidePillars = stageEase(p, 0.48, 0.72);
     const sWearPads     = stageEase(p, 0.36, 0.58);
 
     // Phase 4: Cam Sliders, Locking Wedge, Bronze Gib, M6 Bolts & 20° Horn Pins
@@ -4775,7 +4858,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     // Phase 5: Rear Housing, Support Plate, Bronze Pillar & Spacer Risers
     const sRearClamp    = stageEase(p, 0.44, 0.70);
     const sRisers       = stageEase(p, 0.48, 0.76);
-    const sSupport      = stageEase(p, 0.46, 0.72);
+    const sSupport      = stageEase(p, 0.40, 0.66);
     const sSuppPillar   = stageEase(p, 0.56, 0.80);
 
     // Phase 6: Complete Ejector Mechanism & Return Springs
@@ -4798,13 +4881,15 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     sprueBushingGroup.position.z = 168 * MM * sSprue;
 
     topClampGroup.position.z = 88 * MM * sTopClamp;
-    guideBushingsGroup.position.z = 96 * MM * sBushings;
+    // Withdraw flanged guide bushings cleanly forward (-Z relative to CAV-A) so oversized bronze flange never drags through Ø25.2 bore!
+    guideBushingsGroup.position.z = 6 * MM * sBushings;
 
     cavityPlateGroup.position.z = 40 * MM * sCavPlate;
-    eyeBoltGroup.position.set(0, (PLATE_H * 0.5 + 52 * sEyeBolt) * MM, 22.7 * MM);
-    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6; // Unscrews coaxially showing full M10×1.5 external & internal threads!
+    eyeBoltGroup.position.set(0, (PLATE_H * 0.5 + 96 * sEyeBolt) * MM, 22.7 * MM);
+    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6; // Unscrews FIRST & rises 30+ mm clear above S-1 gib & wedge!
     for (const hp of hornPinUnits) {
-      hp.group.position.copy(hp.dir).multiplyScalar(34 * MM * sHornPins);
+      // Withdraw along -hp.dir (+Z mounting side) so bronze retaining collars exit cleanly between CAV-A and CLAMP-A!
+      hp.group.position.copy(hp.dir).multiplyScalar(-56 * MM * sHornPins);
     }
 
     // A-side G1/4" cooling plugs unscrew radially outward along X exposing full tapered brass pipe threads!
@@ -4815,10 +4900,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.rotation.x = sCooling * Math.PI * 6 * side;
     });
 
-    // Cam sliders retract coaxially along their CAV-A pockets; S-1 sub-parts separate cleanly!
-    sliderTopGroup.position.set(0, 56 * MM * sSliders, 40 * MM * sCavPlate);
-    topSliderGibGroup.position.y = 22 * MM * sSlGib;
-    topSliderWedgeGroup.position.z = 32 * MM * sSlWedge;
+    // Cam sliders retract coaxially along their CAV-A pockets; S-1 sub-parts separate cleanly below the lifted eye-bolt!
+    sliderTopGroup.position.set(0, 50 * MM * sSliders, 40 * MM * sCavPlate);
+    topSliderGibGroup.position.y = 18 * MM * sSlGib;
+    topSliderWedgeGroup.position.z = 36 * MM * sSlWedge;
     topSliderBoltsGroup.position.z = 54 * MM * sSlBolts;
     for (const b of topSliderBoltMeshes) b.rotation.z = sSlBolts * Math.PI * 6;
     sliderRightGroup.position.set(68 * MM * sSliders, 0, 40 * MM * sCavPlate);
@@ -4854,7 +4939,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     ejRetainerGroup.position.z = -196 * MM * sEjRet;
     ejPinsOnlyGroup.position.z = -164 * MM * sEjPins;
     returnPinsGroup.position.z = -164 * MM * sReturnPins;
-    ejRetainerBoltsGroup.position.z = -168 * MM * sEjBolts;
+    ejRetainerBoltsGroup.position.z = -158 * MM * sEjBolts;
     for (const b of ejRetBoltMeshes) b.rotation.z = sEjBolts * Math.PI * 6;
     ejPlateGroup.position.z = -236 * MM * sEjPlate;
     ejStopButtonsGroup.position.z = -260 * MM * sStopBtns;
@@ -4888,13 +4973,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       // 03: Manual Closing onto 4 Chrome Guide Pillars (11.5 -> 17.5)
       { t: 14.5,  pos: [ 3.8,  2.9,  11.0], tgt: [-0.8,  0.0, -0.5], fov: 35, dof: 0.0,  ex: 0.00 },
       { t: 17.5,  pos: [10.6,  3.6,   8.0], tgt: [ 0.0,  0.0, -0.6], fov: 34, dof: 0.0,  ex: 0.00 },
-      // 04: Complete 7-Step Disassembly (17.5 -> 37.5) — sweeping wide 3/4 orbit keeping all parts readable
-      { t: 22.5,  pos: [14.2,  4.8,   5.8], tgt: [ 0.0,  0.1, -1.0], fov: 36, dof: 0.0,  ex: 0.28 },
-      { t: 28.0,  pos: [17.8,  5.6,   1.8], tgt: [ 0.0,  0.1, -2.4], fov: 38, dof: 0.0,  ex: 0.62 },
-      { t: 33.5,  pos: [20.2,  6.0,  -2.2], tgt: [ 0.0,  0.0, -3.4], fov: 40, dof: 0.0,  ex: 0.88 },
-      { t: 37.5,  pos: [21.6,  6.2,   2.8], tgt: [ 0.0,  0.0, -3.4], fov: 41, dof: 0.0,  ex: 1.00 },
-      // 05: Structured Exploded Overview Hold (37.5 -> 41.5)
-      { t: 40.0,  pos: [17.8,  5.2,   8.4], tgt: [ 0.0,  0.0, -2.6], fov: 40, dof: 0.0,  ex: 1.00 },
+      // 04: Complete 7-Step Disassembly (17.5 -> 37.5) — sweeping wide 3/4 orbit with eye-bolt headroom
+      { t: 22.5,  pos: [14.6,  5.0,   6.0], tgt: [ 0.0,  0.25, -1.0], fov: 36, dof: 0.0,  ex: 0.28 },
+      { t: 28.0,  pos: [18.4,  5.9,   2.0], tgt: [ 0.0,  0.35, -2.4], fov: 38, dof: 0.0,  ex: 0.62 },
+      { t: 33.5,  pos: [21.6,  6.5,  -1.8], tgt: [ 0.0,  0.40, -3.4], fov: 40, dof: 0.0,  ex: 0.88 },
+      { t: 37.5,  pos: [22.8,  6.8,   3.4], tgt: [ 0.0,  0.42, -3.4], fov: 41, dof: 0.0,  ex: 1.00 },
+      // 05: Structured Exploded Overview Hold (37.5 -> 41.5) — generous headroom above raised eye-bolt
+      { t: 40.0,  pos: [19.4,  5.9,   9.4], tgt: [ 0.0,  0.38, -2.6], fov: 40, dof: 0.0,  ex: 1.00 },
       // 06: 35-Component Cinematic Identification Tour (41.5 -> 111.5, 2.0 s per component!)
       ...TOUR_PARTS.map((tp, idx) => {
         const a = TOUR_WORLD_ANCHORS[idx];
@@ -4908,12 +4993,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         };
       }),
       // 07: Complete Reverse Mechanical Reassembly (111.5 -> 120.5)
-      { t: 111.5, pos: [18.6,  5.4, -10.8], tgt: [ 0.0,  0.0, -3.2], fov: 40, dof: 0.0,  ex: 1.00 },
-      { t: 116.0, pos: [15.4,  4.4,   1.8], tgt: [ 0.0,  0.0, -1.6], fov: 37, dof: 0.0,  ex: 0.52 },
-      { t: 120.5, pos: [12.4,  3.2,   9.8], tgt: [ 0.0,  0.2, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
-      // 08: Overhead Crane Hook Loading into Horizontal Press & 8 Blue Clamps Locking (120.5 -> 127.5)
-      { t: 123.5, pos: [13.2,  2.6,   9.0], tgt: [ 0.0,  0.4, -0.6], fov: 39, dof: 0.0,  ex: 0.00 },
-      { t: 127.5, pos: [11.6,  2.8,   9.8], tgt: [ 0.0,  0.2,  0.6], fov: 37, dof: 0.0,  ex: 0.00 },
+      { t: 111.5, pos: [19.6,  5.8, -10.8], tgt: [ 0.0,  0.32, -3.2], fov: 40, dof: 0.0,  ex: 1.00 },
+      { t: 116.0, pos: [15.8,  4.6,   2.0], tgt: [ 0.0,  0.22, -1.6], fov: 37, dof: 0.0,  ex: 0.52 },
+      { t: 120.5, pos: [12.4,  3.2,   9.8], tgt: [ 0.0,  0.20, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
+      // 08: Overhead Crane Hook Loading, Unhooking & 8 Blue Clamps Locking (120.5 -> 127.5)
+      { t: 123.5, pos: [12.8,  3.2,   8.8], tgt: [ 0.0,  0.55, -0.5], fov: 38, dof: 0.0,  ex: 0.00 },
+      { t: 127.5, pos: [11.6,  2.8,   9.8], tgt: [ 0.0,  0.20,  0.6], fov: 37, dof: 0.0,  ex: 0.00 },
       // 09: Live X-Ray Injection, Progressive Cavity Fill & Thermal Cooling inside Press (127.5 -> 141.5)
       { t: 129.0, pos: [10.8,  3.4,  10.6], tgt: [ 0.0,  0.2,  1.4], fov: 35, dof: 0.0,  ex: 0.00 },
       { t: 132.4, pos: [-7.8,  2.1,   9.4], tgt: [-0.35,-0.35, 0.25], fov: 29, dof: 0.0, ex: 0.00 },
@@ -4928,6 +5013,44 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       { t: 155.0, pos: [-1.4,  0.4,   6.2], tgt: [ 0.0,  0.0,  0.0], fov: 25, dof: 0.14, ex: 0.00 },
       // 12: Closing Signature Hold (156.5 -> 160.0)
       { t: 160.0, pos: [ 0.4,  0.5,   6.8], tgt: [ 0.0,  0.0,  0.0], fov: 27, dof: 0.22, ex: 0.00 },
+    ];
+
+    // Tailored 9:16 Vertical Phone Reel Spline (45.0s · Fast, heroic, edge-to-edge portrait framing!)
+    REEL_SPLINE_KEYS = [
+      // 01: Vertical Hero Hook (0.0 -> 3.0)
+      { t: 0.0,  pos: [ 8.4,  3.6,  11.8], tgt: [ 0.0,  0.15, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
+      { t: 2.8,  pos: [10.6,  3.2,   8.6], tgt: [ 0.0,  0.10, -0.5], fov: 39, dof: 0.0,  ex: 0.00 },
+      // 02: Open Halves & Slider Check (3.0 -> 5.0)
+      { t: 3.4,  pos: [ 2.6,  4.0,  18.6], tgt: [-2.6,  0.0,  -0.3], fov: 43, dof: 0.0,  ex: 0.00 },
+      { t: 4.9,  pos: [-3.8,  3.4,  18.2], tgt: [-2.8,  0.0,  -0.3], fov: 42, dof: 0.0,  ex: 0.00 },
+      // 03: Crisp Closing onto Pillars (5.0 -> 7.0)
+      { t: 6.2,  pos: [ 6.8,  3.4,  13.8], tgt: [-0.7,  0.05, -0.5], fov: 40, dof: 0.0,  ex: 0.00 },
+      { t: 7.0,  pos: [11.6,  4.0,  10.2], tgt: [ 0.0,  0.15, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
+      // 04: Punchy Full 7-Step Disassembly (7.0 -> 16.0) — high headroom above eye-bolt
+      { t: 10.5, pos: [17.8,  6.8,   9.6], tgt: [ 0.0,  0.45, -1.6], fov: 43, dof: 0.0,  ex: 0.42 },
+      { t: 14.0, pos: [23.8,  8.6,   4.8], tgt: [ 0.0,  0.55, -3.2], fov: 45, dof: 0.0,  ex: 0.85 },
+      { t: 16.0, pos: [25.6,  9.2,   6.8], tgt: [ 0.0,  0.55, -3.2], fov: 46, dof: 0.0,  ex: 1.00 },
+      // 05: Vertical Exploded Showcase Hold (16.0 -> 19.0)
+      { t: 18.8, pos: [22.2,  7.8,  13.2], tgt: [ 0.0,  0.50, -2.8], fov: 45, dof: 0.0,  ex: 1.00 },
+      // 06: Snappy Reverse Reassembly (19.0 -> 25.0)
+      { t: 22.0, pos: [18.4,  6.2,   6.8], tgt: [ 0.0,  0.30, -1.8], fov: 43, dof: 0.0,  ex: 0.50 },
+      { t: 25.0, pos: [13.2,  4.0,  12.2], tgt: [ 0.0,  0.40, -0.6], fov: 42, dof: 0.0,  ex: 0.00 },
+      // 07: Press Crane Drop, Realistic Unhook & 8 Clamps (25.0 -> 28.5)
+      { t: 26.8, pos: [14.0,  3.8,  11.6], tgt: [ 0.0,  0.75, -0.4], fov: 42, dof: 0.0,  ex: 0.00 },
+      { t: 28.5, pos: [12.8,  3.2,  11.8], tgt: [ 0.0,  0.20,  0.5], fov: 40, dof: 0.0,  ex: 0.00 },
+      // 08: Dramatic Vertical X-Ray Injection & Cooling (28.5 -> 36.5)
+      { t: 29.8, pos: [11.2,  3.4,  12.4], tgt: [ 0.0,  0.15,  1.1], fov: 39, dof: 0.0,  ex: 0.00 },
+      { t: 31.8, pos: [-8.8,  2.2,  10.8], tgt: [-0.2, -0.20,  0.25], fov: 35, dof: 0.0, ex: 0.00 },
+      { t: 34.4, pos: [ 5.8,  1.9,  10.8], tgt: [ 0.0,  0.0,   0.15], fov: 34, dof: 0.0, ex: 0.00 },
+      { t: 36.5, pos: [13.4,  3.6,   9.6], tgt: [ 0.0,  0.0,  -0.8], fov: 39, dof: 0.0,  ex: 0.00 },
+      // 09: Press Opening, 20° Horn-Pin Sliders & Ejection (36.5 -> 40.5)
+      { t: 38.6, pos: [13.6,  3.4,   6.8], tgt: [ 0.0,  0.0,  -1.1], fov: 39, dof: 0.0,  ex: 0.00 },
+      { t: 40.5, pos: [ 9.4,  2.4,   9.8], tgt: [ 0.0,  0.0,  -0.5], fov: 37, dof: 0.04, ex: 0.00 },
+      // 10: Macro Clear Case QC Spin (40.5 -> 43.2)
+      { t: 41.8, pos: [ 0.9,  0.6,   7.2], tgt: [ 0.0, -0.15,  0.0], fov: 32, dof: 0.12, ex: 0.00 },
+      { t: 43.2, pos: [-1.1,  0.4,   6.8], tgt: [ 0.0, -0.20,  0.0], fov: 31, dof: 0.16, ex: 0.00 },
+      // 11: Closing Signature Hold (43.2 -> 45.0)
+      { t: 45.0, pos: [ 0.3,  0.4,   7.4], tgt: [ 0.0, -0.22,  0.0], fov: 33, dof: 0.22, ex: 0.00 },
     ];
   };
   initTourSpline();
@@ -4966,11 +5089,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       pressGroup.visible = true;
       pressBtn.classList.add('active');
       setMoldHalvesVisible(true);
-      const drop = stageEase(u, 0.0, 0.55);
-      const liftHook = stageEase(u, 0.65, 1.0);
-      const clamp = stageEase(u, 0.52, 0.88);
-      moldRoot.position.y = (1 - drop) * 2.1;
-      craneHookGroup.position.y = (1 - drop) * 2.1 + liftHook * 2.4;
+      applyCraneUnhookMotion(u, 0.48, 0.54, 0.72, 0.70);
+      const clamp = stageEase(u, 0.46, 0.86);
       blueClamps.forEach((cg, idx) => {
         const sp = clampSpecs[idx];
         cg.position.set(sp.x + sp.side * (1 - clamp) * 0.85, sp.y, sp.z);
@@ -4982,7 +5102,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       pressGroup.visible = true;
       pressBtn.classList.add('active');
       setMoldHalvesVisible(true);
-      craneHookGroup.position.y = 2.4;
+      craneHookGroup.position.set(0, 2.4, -0.44);
       moldedCaseGroup.visible = true;
       const injInfo = applyInjectionPhase(u, true, stageElapsed);
       stageText.textContent = lang === 'ar' ? injInfo.labelAr : injInfo.labelEn;
@@ -4992,7 +5112,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       pressGroup.visible = true;
       pressBtn.classList.add('active');
       setMoldHalvesVisible(true);
-      craneHookGroup.position.y = 2.4;
+      craneHookGroup.position.set(0, 2.4, -0.44);
       moldedCaseGroup.visible = true;
       const op = stageEase(u, 0.0, 0.5);
       const ej = stageEase(u, 0.52, 0.9);
@@ -5155,7 +5275,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       stopPromo();
     } else if (e.key === ' ' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
-      if (promoTime >= PROMO_DURATION - 0.05) { promoTime = 0; lastSpokenChapterId = ''; }
+      if (promoTime >= getActiveDuration() - 0.05) { promoTime = 0; lastSpokenChapterId = ''; }
       promoPlaying = !promoPlaying;
       if (promoPlaying && includeMusic) cinemaAudio?.start(true);
       syncDirectorUI();
@@ -5186,13 +5306,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       if (!isExporting) {
         if (promoPlaying) {
           promoTime += dt;
-          if (promoTime >= PROMO_DURATION) {
-            promoTime = PROMO_DURATION;
+          const activeDur = getActiveDuration();
+          if (promoTime >= activeDur) {
+            promoTime = activeDur;
             promoPlaying = false;
             syncDirectorUI();
             pokeCinemaChrome();
           }
-          const chNow = getMoldChapterAt(promoTime);
+          const chNow = getActiveChapterAt(promoTime);
           cinemaAudio?.onSceneTransition(chNow.id);
           speakChapter(chNow);
         }
