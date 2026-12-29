@@ -1,0 +1,6 @@
+{
+  "name": "NIAPOLOR AM-01 — Abdelkader Bahri Edition",
+  "description": "An original interactive 3D architectural haute horlogerie timepiece designed by Abdelkader Bahri, featuring the NIAPOLOR AM-01 mechanical movement, CNC-engraved titanium caseback and flank, Flying Tourbillon, exploded view, and 10-scene cinematic film exporter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
