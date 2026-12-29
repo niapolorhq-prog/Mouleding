@@ -1553,11 +1553,32 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   sprueOrifice.position.z = 38 * MM;
   sprueBushingGroup.add(sprue, sprueOrifice);
 
+  /** True 3D machined DIN 125 flat washer with real hollow center bore & chamfered edges */
+  const buildFlatWasher = (outerRMM: number, innerRMM: number, thickMM: number, mat: THREE.Material): THREE.Mesh => {
+    const bevel = 0.15;
+    const coreThick = Math.max(0.2, thickMM - bevel * 2);
+    const s = new THREE.Shape();
+    s.absarc(0, 0, (outerRMM - bevel) * MM, 0, Math.PI * 2, false);
+    s.holes.push(createCirclePath(0, 0, (innerRMM + bevel) * MM, 32));
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: coreThick * MM,
+      bevelEnabled: true,
+      bevelThickness: bevel * MM,
+      bevelSize: bevel * MM,
+      bevelSegments: 2,
+      curveSegments: 32,
+    });
+    geo.translate(0, 0, -coreThick * 0.5 * MM); // centered exactly at local Z = 0
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
-      // Hardened steel washer seated flush at bottom of Ø21 mm CBORE pocket (Z = 57.8 .. 59.3 mm)
-      const washer = new THREE.Mesh(new THREE.CylinderGeometry(9.8 * MM, 9.8 * MM, 1.5 * MM, 24), matChromePin);
-      washer.rotation.x = Math.PI / 2;
+      // Hollow DIN 125 M12 hardened steel washer (Ø13.0 bore × Ø19.8 OD × 1.5 mm) flush at CBORE bottom (Z = 57.8..59.3 mm)
+      const washer = buildFlatWasher(9.9, 6.5, 1.5, matChromePin);
       washer.position.set(sx * BOLT_X * MM, sy * BOLT_Y * MM, 58.55 * MM);
       frontWashersGroup.add(washer);
       // M12×35 mm SHCS recessed inside CLAMP-A (head 59.3..70.3 mm = 0.5 mm SUB-FLUSH! Tip 24.3 mm = 1.76×D in CAV-A!)
@@ -1909,8 +1930,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // 4× REAL 118 mm Long M12 SHCS Tie-Bolts recessed inside CLAMP-B Ø21×13 mm CBORE (head 0.5 mm SUB-FLUSH!)
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
-      const washer = new THREE.Mesh(new THREE.CylinderGeometry(9.8 * MM, 9.8 * MM, 1.5 * MM, 24), matChromePin);
-      washer.rotation.x = Math.PI / 2;
+      const washer = buildFlatWasher(9.9, 6.5, 1.5, matChromePin);
       washer.position.set(sx * REAR_BOLT_X * MM, sy * REAR_BOLT_Y * MM, -140.95 * MM); // spans -141.7..-140.2 inside CBORE!
       rearWashersGroup.add(washer);
       const bolt = buildHelicalBolt(9.0, 11.0, 5.8, 118, 1.75);
@@ -3472,7 +3492,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     // 01–06: External Fasteners & Front Clamping Stack
     { group: frontBoltOnlyGroup,    localMM: [BOLT_X, BOLT_Y, 54],          camDelta: [3.2, 1.3, 3.0],   fov: 30, spec: 'SCM435 · Grade 12.9',
       en: 'M12×35 Socket Head Cap Screws (4×)',    ar: 'مسامير التثبيت الأمامية M12×35 (×4)',       fr: 'Vis CHC avant M12×35 (×4)' },
-    { group: frontWashersGroup,     localMM: [BOLT_X, BOLT_Y, 58.6],        camDelta: [2.8, 1.1, 2.7],   fov: 28, spec: 'Ø20×1.5 mm Hardened',
+    { group: frontWashersGroup,     localMM: [BOLT_X, BOLT_Y, 58.6],        camDelta: [2.8, 1.1, 2.7],   fov: 28, spec: 'DIN 125 · Ø13/20×1.5 mm',
       en: 'Hardened Steel Flat Washers (4×)',      ar: 'حلقات فولاذية مقسّاة Ø20 (×4)',             fr: 'Rondelles plates trempées Ø20 (×4)' },
     { group: locRingBoltsGroup,     localMM: [34, 0, 74],                   camDelta: [2.6, 1.2, 2.9],   fov: 27, spec: 'SCM435 · Class 12.9',
       en: 'Locating Ring M8×20 Cap Screws (2×)',   ar: 'مسامير حلقة التمركز M8×20 (×2)',            fr: 'Vis bague de centrage M8×20 (×2)' },
@@ -3542,7 +3562,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     // 33–35: Rear Clamping Plate, Washers & 118 mm Tie-Bolts
     { group: rearClampGroup,        localMM: [58, -16, -140],               camDelta: [4.6, 1.8, -3.4],  fov: 33, spec: 'S50C · KO Ø30 Bore',
       en: 'Rear Clamping Plate (CLAMP-B)',         ar: 'لوح التثبيت الخلفي (CLAMP-B)',              fr: 'Plaque de bridage arrière (CLAMP-B)' },
-    { group: rearWashersGroup,      localMM: [REAR_BOLT_X, REAR_BOLT_Y, -141], camDelta: [3.4, 1.3, -2.7], fov: 27, spec: 'Ø20×1.5 mm Hardened',
+    { group: rearWashersGroup,      localMM: [REAR_BOLT_X, REAR_BOLT_Y, -141], camDelta: [3.4, 1.3, -2.7], fov: 27, spec: 'DIN 125 · Ø13/20×1.5 mm',
       en: 'Rear Tie-Bolt Flat Washers (4×)',       ar: 'حلقات الربط الخلفية المقسّاة Ø20 (×4)',     fr: 'Rondelles de tirants arrière Ø20 (×4)' },
     { group: rearBoltOnlyGroup,     localMM: [REAR_BOLT_X, REAR_BOLT_Y, -100], camDelta: [3.8, 1.5, -3.8], fov: 30, spec: 'SCM435 · M12×118 Helical',
       en: 'Rear M12×118 Tie-Bolts (4×)',           ar: 'مسامير الربط الخلفية M12×118 (×4)',         fr: 'Tirants arrière M12×118 (×4)' },
