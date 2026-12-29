@@ -702,12 +702,19 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     geo.computeVertexNormals();
 
     const holder = new THREE.Group();
+    // Automatic opaque dark bore backing behind every female helical thread so every tapped hole reads crisp even in translucent CAD mode!
+    const backing = new THREE.Mesh(
+      new THREE.CylinderGeometry(majorR * 1.015, majorR * 1.015, lenMM * MM, radialSegs, 1, true),
+      new THREE.MeshBasicMaterial({ color: '#0c1118', side: THREE.BackSide })
+    );
+    backing.rotation.x = Math.PI / 2;
+    holder.add(backing);
     const m = new THREE.Mesh(geo, matTappedBore);
     holder.add(m);
     if (opts?.chamferMouth) {
       const side = opts.mouthSide ?? 1;
       const mouthRing = new THREE.Mesh(
-        new THREE.RingGeometry(minorR * 0.99, majorR * 1.16, 28),
+        new THREE.RingGeometry(minorR * 0.99, majorR * 1.18, 28),
         matSteelChamfer
       );
       mouthRing.position.z = side * (lenMM * 0.5 + 0.06) * MM;
@@ -727,6 +734,72 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     else if (axis === '-x') holder.rotation.y = -Math.PI / 2;
     else if (axis === 'y') holder.rotation.x = -Math.PI / 2;
     parent.add(holder);
+  };
+
+  const matBoreDark = new THREE.MeshBasicMaterial({ color: '#0d131c', side: THREE.BackSide });
+  const matPocketSeat = new THREE.MeshStandardMaterial({ color: '#1b222d', metalness: 0.75, roughness: 0.44, side: THREE.DoubleSide });
+
+  /** Crisp opaque dark cylindrical bore liner + optional bright chamfer rings along Z or custom direction vector */
+  const addBoreLiner = (
+    parent: THREE.Object3D,
+    rMM: number,
+    lenMM: number,
+    xMM: number,
+    yMM: number,
+    zMM: number,
+    opts?: { dir?: THREE.Vector3; chamferFront?: boolean; chamferRear?: boolean; segs?: number }
+  ) => {
+    const segs = opts?.segs ?? 22;
+    const g = new THREE.Group();
+    const cyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(rMM * MM, rMM * MM, lenMM * MM, segs, 1, true),
+      matBoreDark
+    );
+    if (!opts?.dir) cyl.rotation.x = Math.PI / 2;
+    g.add(cyl);
+    const addChamfer = (sign: 1 | -1) => {
+      const ring = new THREE.Mesh(new THREE.RingGeometry(rMM * 0.99 * MM, (rMM + 0.85) * MM, segs), matSteelChamfer);
+      if (opts?.dir) {
+        ring.rotation.x = sign > 0 ? -Math.PI / 2 : Math.PI / 2;
+        ring.position.y = sign * (lenMM * 0.5 + 0.05) * MM;
+      } else {
+        ring.position.z = sign * (lenMM * 0.5 + 0.05) * MM;
+        if (sign < 0) ring.rotation.y = Math.PI;
+      }
+      g.add(ring);
+    };
+    if (opts?.chamferFront) addChamfer(1);
+    if (opts?.chamferRear) addChamfer(-1);
+    g.position.set(xMM * MM, yMM * MM, zMM * MM);
+    if (opts?.dir) g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), opts.dir.clone().normalize());
+    parent.add(g);
+  };
+
+  /** Machined circular seating recess / counter-pocket impression (spring seats, pin-head pockets, stop-button seats) */
+  const addSeatPocket = (
+    parent: THREE.Object3D,
+    innerRMM: number,
+    outerRMM: number,
+    xMM: number,
+    yMM: number,
+    zMM: number,
+    faceDir: 1 | -1 = 1
+  ) => {
+    const seat = new THREE.Mesh(
+      new THREE.RingGeometry(innerRMM * MM, outerRMM * MM, 26),
+      matPocketSeat
+    );
+    seat.position.set(xMM * MM, yMM * MM, (zMM + faceDir * 0.04) * MM);
+    const rim = new THREE.Mesh(
+      new THREE.RingGeometry(outerRMM * MM, (outerRMM + 0.65) * MM, 26),
+      matSteelChamfer
+    );
+    rim.position.set(xMM * MM, yMM * MM, (zMM + faceDir * 0.06) * MM);
+    if (faceDir < 0) {
+      seat.rotation.y = Math.PI;
+      rim.rotation.y = Math.PI;
+    }
+    parent.add(seat, rim);
   };
 
   /** True 3D machined siphon/baffle cooling hole (trou sipon) with internal thread, brass divider vane & copper return tube */
@@ -1156,14 +1229,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   eyeCapMesh.receiveShadow = true;
   cavityPlateGroup.add(eyeCapMesh);
 
-  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + opaque dark bore backing & bright chamfered mouth collar!
-  const eyeHoleBacking = new THREE.Mesh(
-    new THREE.CylinderGeometry(5.22 * MM, 5.22 * MM, 16.4 * MM, 32, 1, true),
-    new THREE.MeshBasicMaterial({ color: '#0d1118', side: THREE.BackSide })
-  );
-  eyeHoleBacking.position.set(0, (PLATE_H * 0.5 - 8.2) * MM, 22.7 * MM);
-  cavityPlateGroup.add(eyeHoleBacking);
-
+  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + bright chamfered mouth collar!
   const eyeHoleMouthRing = new THREE.Mesh(
     new THREE.RingGeometry(5.16 * MM, 7.2 * MM, 32),
     matSteelChamfer
@@ -1246,13 +1312,31 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   addHornPin(54, -4, 16, [S20, 0, -C20]);       // Right slider true +20° outward in +X
   addHornPin(-52, 14, 16, [-S20, 0, -C20]);     // Left slider true -20° outward in -X
 
-  // Mirror-polished cavity floor (SPI A-1 finish) with central runner groove
+  // Real 20° angled mounting bores & bronze-collar counterbore seats inside CAV-A for all 3 horn pins!
+  for (const [px, py, pz, d] of [
+    [0, 102, 16, [0, S20, -C20]],
+    [54, -4, 16, [S20, 0, -C20]],
+    [-52, 14, 16, [-S20, 0, -C20]],
+  ] as [number, number, number, [number, number, number]][]) {
+    const vD = new THREE.Vector3(...d).normalize();
+    const mountCenter = new THREE.Vector3(px, py, pz).addScaledVector(vD, -14);
+    addBoreLiner(cavityPlateGroup, 5.05, 22.0, mountCenter.x, mountCenter.y, mountCenter.z, { dir: vD, chamferFront: true, chamferRear: true, segs: 20 });
+    const collarSeat = new THREE.Mesh(new THREE.RingGeometry(5.05 * MM, 7.6 * MM, 20), matSteelChamfer);
+    const seatPos = new THREE.Vector3(px, py, pz).addScaledVector(vD, -21.1);
+    collarSeat.position.set(seatPos.x * MM, seatPos.y * MM, seatPos.z * MM);
+    collarSeat.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), vD.clone().negate());
+    cavityPlateGroup.add(collarSeat);
+  }
+
+  // Mirror-polished cavity floor (SPI A-1 finish) with real center gate orifice & rear sprue bushing pocket
   const cavFloor = new THREE.Mesh(
     new THREE.ExtrudeGeometry(createRoundedRectShape((CASE_HW + 2) * MM, (CASE_HH + 2) * MM, CASE_R * MM), { depth: 32.8 * MM, bevelEnabled: false }),
     matMirrorCavity
   );
   cavFloor.position.z = CASE_DEPTH * MM;
   cavityPlateGroup.add(cavFloor);
+  addBoreLiner(cavityPlateGroup, 3.2, 32.8, 0, 0, CASE_DEPTH + 16.4, { chamferFront: true, chamferRear: true, segs: 20 });
+  addSeatPocket(cavityPlateGroup, 5.2, 15.6, 0, 0, CASE_DEPTH + 32.8, 1);
 
   // Wide camera-island pocket inside cavity
   const camIslandRimShape = createRoundedRectShape(29.5 * MM, 18.0 * MM, 6.5 * MM);
@@ -1394,21 +1478,27 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     topSliderBoltMeshes.push(sb);
   }
   topSliderWedgeGroup.add(topWedge, topLockHole);
+  // Real 20° angled cam horn-pin through-bore inside S-1 slider!
+  addBoreLiner(topSliderBodyGroup, 5.2, 32.0, 0, 102, 13, { dir: new THREE.Vector3(0, S20, -C20), chamferFront: true, chamferRear: true, segs: 20 });
   addCncMark(topSliderBodyGroup, 'S-1', 46, 12, [0, 91, -1.7], [0, Math.PI, 0], 'SKD61', false);
 
   const rightSl = buildSlider(24, 96, 22, []);
   rightSl.position.set(54 * MM, -4 * MM, 11 * MM);
   for (const ry of [-28, 28]) {
-    const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.8 * MM, 3.8 * MM, 24 * MM, 16), matCavityDark);
-    hole.rotation.x = Math.PI / 2;
-    hole.position.set(55 * MM, ry * MM, 11 * MM);
-    sliderRightGroup.add(hole);
+    addBoreLiner(sliderRightGroup, 3.8, 23.0, 54, ry, 11, { chamferFront: true, chamferRear: true, segs: 18 });
   }
+  // Real 20° angled cam horn-pin through-bore inside SLD-R!
+  addBoreLiner(sliderRightGroup, 5.2, 27.0, 54, -4, 11, { dir: new THREE.Vector3(S20, 0, -C20), chamferFront: true, chamferRear: true, segs: 20 });
   sliderRightGroup.add(rightSl);
   addCncMark(sliderRightGroup, 'SLD-R', 52, 12, [66.8, -4, 11], [0, Math.PI / 2, Math.PI / 2], 'SKD61', false);
 
   const leftSl = buildSlider(20, 72, 22, []);
   leftSl.position.set(-52 * MM, 14 * MM, 11 * MM); // Y = -22..+50 mm -> 22 mm clear of runner at Y = -44 mm!
+  for (const ly of [-8, 36]) {
+    addBoreLiner(sliderLeftGroup, 3.6, 23.0, -52, ly, 11, { chamferFront: true, chamferRear: true, segs: 18 });
+  }
+  // Real 20° angled cam horn-pin through-bore inside SLD-L!
+  addBoreLiner(sliderLeftGroup, 5.2, 26.0, -52, 14, 11, { dir: new THREE.Vector3(-S20, 0, -C20), chamferFront: true, chamferRear: true, segs: 20 });
   sliderLeftGroup.add(leftSl);
   addCncMark(sliderLeftGroup, 'SLD-L', 48, 11, [-62.8, 14, 11], [0, -Math.PI / 2, Math.PI / 2], 'SKD61', false);
 
@@ -1488,9 +1578,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   topClampGroup.add(topClampInnerMesh, topClampOuterMesh);
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     addCounterboreLiner(topClampGroup, 10.5, 6.6, 57.8, 70.8, sx * BOLT_X, sy * BOLT_Y);
+    addBoreLiner(topClampGroup, 6.6, 12.4, sx * BOLT_X, sy * BOLT_Y, 51.6, { chamferRear: true });
   }
+  addBoreLiner(topClampGroup, 16.0, 25.4, 0, 0, 58.1, { chamferFront: true, chamferRear: true, segs: 32 });
   for (const bx of [-34, 34]) {
-    addTappedHoleSleeve(topClampGroup, 4.0, 17, bx, 0, 62.5, 1.25); // Female M8 tapped sleeves wrapping 55.0..70.8 mm!
+    addTappedHoleSleeve(topClampGroup, 4.0, 17, bx, 0, 62.5, 1.25, { chamferMouth: true, mouthSide: 1 }); // Female M8 tapped sleeves wrapping 55.0..70.8 mm!
   }
   addCncMark(topClampGroup, 'CLAMP-A', 102, 22, [0, -82, 71.1], [0, 0, 0], 'MADE IN TUNISIA', false);
   addCncMark(topClampGroup, 'CLAMP-A', 64, 15, [CLAMP_W * 0.5 + 0.85, 0, 58.1], [0, Math.PI / 2, 0], 'MADE IN TUNISIA', true);
@@ -1665,12 +1757,18 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     corePlateGroup.add(flankB);
   }
 
-  // Female tapped M12 threads (filetage intérieur / taraudage) inside CORE-B aligned with the 118 mm riser tie-bolts!
+  // Female tapped M12 threads + crisp dark bore liners for guide pillars, return pins, ejector pins & wear-pad pockets inside CORE-B!
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       addTappedHoleSleeve(corePlateGroup, 6.3, 29.8, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -30.5, 1.75, { chamferMouth: true, mouthSide: -1 });
+      addBoreLiner(corePlateGroup, 10.2, 45.2, sx * PILLAR_X, sy * PILLAR_Y, -22.7, { chamferFront: true, chamferRear: true, segs: 26 });
+      addBoreLiner(corePlateGroup, 5.7, 45.2, sx * 46, sy * 92, -22.7, { chamferFront: true, chamferRear: true, segs: 20 });
+      addSeatPocket(corePlateGroup, 0.2, 9.2, sx * 72, sy * 58, -0.02, 1); // Recessed seat for yellow wear pads
     }
   }
+  ejCoords.forEach(([ex, ey]) => {
+    addBoreLiner(corePlateGroup, 2.35, 45.2, ex, ey, -22.7, { chamferFront: true, chamferRear: true, segs: 14 });
+  });
 
   // 4× vivid green corner guide-sleeve rings recessed cleanly inside B-plate (zero Z-fight at parting line!)
   for (const sx of [-1, 1]) {
@@ -1823,6 +1921,19 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   );
   suppMesh.position.z = -66.5 * MM; // spans -67.1..-45.4 mm 0.00 mm flush against CORE-B!
   supportPlateGroup.add(suppMesh);
+  // Crisp bore liners, spring seat pockets & central bronze support-pillar socket on SUPP-P
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      addBoreLiner(supportPlateGroup, 14.2, 21.6, sx * PILLAR_X, sy * PILLAR_Y, -56.25, { chamferFront: true, chamferRear: true, segs: 26 });
+      addBoreLiner(supportPlateGroup, 5.7, 21.6, sx * 46, sy * 92, -56.25, { chamferFront: true, chamferRear: true, segs: 20 });
+      addBoreLiner(supportPlateGroup, 6.6, 21.6, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -56.25, { chamferFront: true, chamferRear: true, segs: 20 });
+      addSeatPocket(supportPlateGroup, 5.7, 13.0, sx * 46, sy * 92, -67.12, -1); // Coil spring seat recess
+    }
+  }
+  ejCoords.forEach(([ex, ey]) => {
+    addBoreLiner(supportPlateGroup, 2.35, 21.6, ex, ey, -56.25, { chamferFront: true, chamferRear: true, segs: 14 });
+  });
+  addSeatPocket(supportPlateGroup, 0.2, 11.8, 0, -18, -67.12, -1); // Central bronze support-pillar seat socket!
 
   // Central bronze/gold support pillar spanning 0.00 mm FLUSH between SUPP-P (-67.1) & CLAMP-B (-127.8)
   const suppPillar = new THREE.Mesh(new THREE.CylinderGeometry(11.5 * MM, 11.5 * MM, 60.7 * MM, 24), matBronze);
@@ -1844,6 +1955,9 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     riser.position.set(sx * 88 * MM, 0, -127.3 * MM); // spans -127.8..-67.1 mm!
     riser.castShadow = true;
     targetRiserGroup.add(riser);
+    for (const sy of [-1, 1]) {
+      addBoreLiner(targetRiserGroup, 6.6, 60.6, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -97.45, { chamferFront: true, chamferRear: true, segs: 20 });
+    }
     const rTex = makeBoldRiserNameTexture(sx === 1 ? 'RISER-R' : 'RISER-L');
     const rMat = new THREE.MeshBasicMaterial({ map: rTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const rPlane = new THREE.Mesh(new THREE.PlaneGeometry(168 * MM, 42 * MM), rMat);
@@ -1903,13 +2017,28 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       stopBtn.position.set(sx * 46 * MM, sy * 68 * MM, -127.1 * MM);
       ejStopButtonsGroup.add(stopBtn);
       addCounterboreLiner(ejRetainerGroup, 6.6, 4.4, -102.2, -95.6, sx * 46, sy * 48);
-      addTappedHoleSleeve(ejPlateGroup, 4.05, 16, sx * 46, sy * 48, -118.0, 1.25); // Female M8 tapped sleeves inside EJECT-PLT!
+      addBoreLiner(ejRetainerGroup, 4.4, 8.2, sx * 46, sy * 48, -106.3, { chamferRear: true });
+      addBoreLiner(ejRetainerGroup, 5.7, 14.8, sx * 46, sy * 92, -103.0, { chamferFront: true, segs: 20 });
+      addSeatPocket(ejRetainerGroup, 5.7, 13.0, sx * 46, sy * 92, -95.58, 1);   // Front coil-spring locating seat!
+      addSeatPocket(ejRetainerGroup, 5.7, 8.2, sx * 46, sy * 92, -110.42, -1);  // Return-pin head pocket!
+      addSeatPocket(ejPlateGroup, 0.2, 8.2, sx * 46, sy * 92, -109.58, 1);      // Return-pin head seat on EJECT-PLT
+      addSeatPocket(ejPlateGroup, 0.2, 8.2, sx * 46, sy * 68, -126.42, -1);     // Stop-button mounting seat on EJECT-PLT
+      addTappedHoleSleeve(ejPlateGroup, 4.05, 16, sx * 46, sy * 48, -118.0, 1.25, { chamferMouth: true, mouthSide: 1 }); // Female M8 tapped sleeves inside EJECT-PLT!
       const ejBolt = buildHelicalBolt(5.8, 6.2, 3.6, 20, 1.25);
       ejBolt.position.set(sx * 46 * MM, sy * 48 * MM, -102.2 * MM); // 11.8 mm engaged in EJECT-PLT, 6.9 mm clear of SUPP-P at full stroke!
       ejRetainerBoltsGroup.add(ejBolt);
       ejRetBoltMeshes.push(ejBolt);
     }
   }
+  // Central support-pillar clearance bores, ejector-pin bores/head pockets & press KO ejector-rod threaded socket!
+  addBoreLiner(ejRetainerGroup, 13.0, 14.8, 0, -18, -103.0, { chamferFront: true, chamferRear: true, segs: 26 });
+  addBoreLiner(ejPlateGroup, 13.0, 16.8, 0, -18, -118.0, { chamferFront: true, chamferRear: true, segs: 26 });
+  ejCoords.forEach(([ex, ey]) => {
+    addBoreLiner(ejRetainerGroup, 2.35, 14.8, ex, ey, -103.0, { chamferFront: true, segs: 14 });
+    addSeatPocket(ejRetainerGroup, 2.35, 4.2, ex, ey, -110.42, -1); // Ejector-pin Ø8 head recess!
+    addSeatPocket(ejPlateGroup, 0.2, 4.2, ex, ey, -109.58, 1);       // Ejector-pin head backing seat!
+  });
+  addTappedHoleSleeve(ejPlateGroup, 10.2, 12.0, 0, 24, -120.4, 2.0, { chamferMouth: true, mouthSide: -1 }); // Press KO ejector rod M20 socket!
   addCncMark(ejRetainerGroup, 'EJECT-RET', 78, 18, [0, 38, -95.4], [0, 0, 0], 'S50C STEEL', false);
   addCncMark(ejPlateGroup, 'EJECT-PLT', 78, 18, [0, 38, -126.6], [0, Math.PI, 0], 'S50C STEEL', false);
 
@@ -1956,7 +2085,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   rearClampGroup.add(rearClampInnerMesh, rearClampOuterMesh);
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     addCounterboreLiner(rearClampGroup, 10.5, 6.6, -140.2, -153.2, sx * REAR_BOLT_X, sy * REAR_BOLT_Y);
+    addBoreLiner(rearClampGroup, 6.6, 12.4, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -134.0, { chamferFront: true });
+    addSeatPocket(rearClampGroup, 0.2, 8.4, sx * 46, sy * 68, -127.78, 1); // Stop-button landing pad on CLAMP-B
   }
+  addBoreLiner(rearClampGroup, 15.0, 25.4, 0, 24, -140.5, { chamferFront: true, chamferRear: true, segs: 28 }); // KO Ø30 bore liner!
+  addSeatPocket(rearClampGroup, 0.2, 11.8, 0, -18, -127.78, 1); // Central bronze support-pillar locating pocket!
   addCncMark(rearClampGroup, 'CLAMP-B', 102, 22, [0, -82, -153.5], [0, Math.PI, 0], 'MADE IN TUNISIA • KO Ø30', false);
   addCncMark(rearClampGroup, 'CLAMP-B', 64, 15, [CLAMP_W * 0.5 + 0.85, 0, -140.5], [0, Math.PI / 2, 0], 'MADE IN TUNISIA', true);
   // 4× REAL 118 mm Long M12 SHCS Tie-Bolts recessed inside CLAMP-B Ø21×13 mm CBORE (head 0.5 mm SUB-FLUSH!)
