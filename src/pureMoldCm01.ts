@@ -173,22 +173,20 @@ function makeCncEngravingTexture(
   return tex;
 }
 
-/** Bold high-contrast CNC-engraved side-riser nameplate (ABDELKADER BAHRI + MADE IN TUNISIA) */
+/** Bold industrial blue CNC-engraved side-riser nameplate (ABDELKADER BAHRI + MADE IN TUNISIA) */
 function makeBoldRiserNameTexture(sideLabel: string): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(768, 192);
   ctx.clearRect(0, 0, 768, 192);
   ctx.font = '800 66px "Plus Jakarta Sans", "Arial Black", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(15,23,42,0.72)';
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
   ctx.fillText('ABDELKADER BAHRI', 384, 80);
-  ctx.fillStyle = '#fff7ed';
+  ctx.fillStyle = '#0e7ae6';
   ctx.fillText('ABDELKADER BAHRI', 384, 76);
   ctx.font = '700 28px "JetBrains Mono", monospace';
-  ctx.fillStyle = 'rgba(15,23,42,0.72)';
-  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 148);
-  ctx.fillStyle = '#ffedd5';
-  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 145);
+  ctx.fillStyle = 'rgba(14, 122, 230, 0.92)';
+  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 146);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -416,15 +414,16 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   scene.add(cadGrid);
 
   // --- Shared Industrial Tool-Steel, Press & Polymer Materials ---
-  const steelTex = makeBrushedSteelTexture('#f59a56', 0.10);
-  const plateTex = makeBrushedSteelTexture('#f28738', 0.12);
+  const steelTex = makeBrushedSteelTexture('#9aa4b2', 0.10);
+  const plateTex = makeBrushedSteelTexture('#828c9c', 0.12);
 
-  // Large flat outer structural plates in satin brushed industrial orange
-  const matSteelPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#e06310', metalness: 0.44, roughness: 0.30, clearcoat: 0.36, clearcoatRoughness: 0.24, envMapIntensity: 1.25 });
-  const matAPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#f47216', metalness: 0.42, roughness: 0.28, clearcoat: 0.38, clearcoatRoughness: 0.22, envMapIntensity: 1.28, transparent: true, opacity: 1.0 });
-  const matBPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#ea6a12', metalness: 0.42, roughness: 0.28, clearcoat: 0.38, clearcoatRoughness: 0.22, envMapIntensity: 1.28, transparent: true, opacity: 1.0 });
+  const matSteelPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32 });
+  const matAPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32, transparent: true, opacity: 1.0 });
+  const matBPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32, transparent: true, opacity: 1.0 });
   const matEjectPlate = new THREE.MeshPhysicalMaterial({ color: '#788290', metalness: 0.88, roughness: 0.30, envMapIntensity: 1.25, transparent: true, opacity: 1.0 });
-  const matClampPlate = new THREE.MeshPhysicalMaterial({ map: steelTex, color: '#cc5208', metalness: 0.46, roughness: 0.33, clearcoat: 0.32, clearcoatRoughness: 0.26, envMapIntensity: 1.18 });
+  const matClampPlate = new THREE.MeshPhysicalMaterial({ map: steelTex, color: '#8d98a8', metalness: 0.90, roughness: 0.34, envMapIntensity: 1.2 });
+  const orangeClampTex = makeBrushedSteelTexture('#f28738', 0.10);
+  const matOuterClampOrange = new THREE.MeshPhysicalMaterial({ map: orangeClampTex, color: '#ea6c12', metalness: 0.44, roughness: 0.30, clearcoat: 0.36, clearcoatRoughness: 0.24, envMapIntensity: 1.25, transparent: true, opacity: 1.0 });
   const matMirrorCavity = new THREE.MeshPhysicalMaterial({ color: '#f2f6fb', metalness: 0.99, roughness: 0.04, clearcoat: 0.9, clearcoatRoughness: 0.03, envMapIntensity: 1.85 });
   const matChromePin = new THREE.MeshPhysicalMaterial({ color: '#f5f8fc', metalness: 0.99, roughness: 0.06, envMapIntensity: 1.7 });
   const matGuideShaft = new THREE.MeshPhysicalMaterial({ color: '#f5f8fc', metalness: 0.98, roughness: 0.08, envMapIntensity: 1.65 });
@@ -1760,7 +1759,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) topClampInnerShape.holes.push(createCirclePath(sx * BOLT_X * MM, sy * BOLT_Y * MM, 6.6 * MM));
   const topClampInnerMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(topClampInnerShape, { depth: 12.0 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
-    matClampPlate
+    matOuterClampOrange
   );
   topClampInnerMesh.position.z = 45.6 * MM; // spans 45.4..57.8 mm flush on CAV-A (0.0..45.4)!
   topClampInnerMesh.castShadow = true;
@@ -1771,7 +1770,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) topClampOuterShape.holes.push(createCirclePath(sx * BOLT_X * MM, sy * BOLT_Y * MM, 10.5 * MM, 26)); // Ø21 mm M12 CBORE!
   const topClampOuterMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(topClampOuterShape, { depth: 12.6 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
-    matClampPlate
+    matOuterClampOrange
   );
   topClampOuterMesh.position.z = 58.0 * MM; // spans 57.8..70.8 mm flush with fixedPlaten (70.8 mm)!
   topClampOuterMesh.castShadow = true;
@@ -2441,7 +2440,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) rearClampInnerShape.holes.push(createCirclePath(sx * REAR_BOLT_X * MM, sy * REAR_BOLT_Y * MM, 6.6 * MM));
   const rearClampInnerMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(rearClampInnerShape, { depth: 12.0 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
-    matClampPlate
+    matOuterClampOrange
   );
   rearClampInnerMesh.position.z = -140.0 * MM; // spans -140.2 .. -127.8 mm
   const rearClampOuterShape = createRoundedRectShape(CLAMP_W * 0.5 * MM, PLATE_H * 0.5 * MM, 4 * MM);
@@ -2449,7 +2448,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) rearClampOuterShape.holes.push(createCirclePath(sx * REAR_BOLT_X * MM, sy * REAR_BOLT_Y * MM, 10.5 * MM, 26)); // Ø21 mm M12 CBORE!
   const rearClampOuterMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(rearClampOuterShape, { depth: 12.6 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
-    matClampPlate
+    matOuterClampOrange
   );
   rearClampOuterMesh.position.z = -153.0 * MM; // spans -153.2 .. -140.2 mm flush with movingPlaten (-153.2 mm)!
   rearClampGroup.add(rearClampInnerMesh, rearClampOuterMesh);
@@ -2859,7 +2858,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       isDescendantOf(mesh, locatingRingGroup)
     ) {
       // Keep tiny tapped/thread sleeves & inner baffles as hardware; structural plates as ultra-clean glass plates
-      if (mat === matAPlate || mat === matBPlate || mat === matSteelPlate || mat === matClampPlate || mat === matEjectPlate || mat === matLocRing || mat === matMirrorCavity) {
+      if (mat === matAPlate || mat === matBPlate || mat === matSteelPlate || mat === matClampPlate || mat === matOuterClampOrange || mat === matEjectPlate || mat === matLocRing || mat === matMirrorCavity) {
         return 'plate';
       }
       return 'hardware';
