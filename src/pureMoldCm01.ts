@@ -173,20 +173,57 @@ function makeCncEngravingTexture(
   return tex;
 }
 
-/** Bold industrial blue CNC-engraved side-riser nameplate (ABDELKADER BAHRI + MADE IN TUNISIA) */
+/** Bold high-contrast CNC-engraved side-riser nameplate (ABDELKADER BAHRI + MADE IN TUNISIA) */
 function makeBoldRiserNameTexture(sideLabel: string): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(768, 192);
   ctx.clearRect(0, 0, 768, 192);
   ctx.font = '800 66px "Plus Jakarta Sans", "Arial Black", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillStyle = 'rgba(15,23,42,0.72)';
   ctx.fillText('ABDELKADER BAHRI', 384, 80);
-  ctx.fillStyle = '#0e7ae6';
+  ctx.fillStyle = '#fff7ed';
   ctx.fillText('ABDELKADER BAHRI', 384, 76);
   ctx.font = '700 28px "JetBrains Mono", monospace';
-  ctx.fillStyle = 'rgba(14, 122, 230, 0.92)';
-  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 146);
+  ctx.fillStyle = 'rgba(15,23,42,0.72)';
+  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 148);
+  ctx.fillStyle = '#ffedd5';
+  ctx.fillText(`CM-01  •  ${sideLabel}  •  MADE IN TUNISIA`, 384, 145);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Anodized black brushed-metal industrial mold identification nameplate */
+function makeMoldNameplateTexture(): THREE.CanvasTexture {
+  const [c, ctx] = makeCanvas(512, 160);
+  ctx.fillStyle = '#141921';
+  ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, 500, 148);
+  ctx.strokeStyle = '#f97316';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(12, 12, 488, 136);
+  // Corner rivet circles
+  for (const [rx, ry] of [[24, 24], [488, 24], [24, 136], [488, 136]]) {
+    ctx.beginPath();
+    ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fb923c';
+  ctx.font = '800 30px "Plus Jakarta Sans", "Arial Black", sans-serif';
+  ctx.fillText('NIAPOLOR  AM-01', 256, 44);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('1 CAV  •  P20 / SKD61  •  42 KG', 256, 86);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 17px "JetBrains Mono", monospace';
+  ctx.fillText('S/N TN-2026-01  •  MADE IN TUNISIA', 256, 120);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -379,14 +416,15 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   scene.add(cadGrid);
 
   // --- Shared Industrial Tool-Steel, Press & Polymer Materials ---
-  const steelTex = makeBrushedSteelTexture('#9aa4b2', 0.10);
-  const plateTex = makeBrushedSteelTexture('#828c9c', 0.12);
+  const steelTex = makeBrushedSteelTexture('#f59a56', 0.10);
+  const plateTex = makeBrushedSteelTexture('#f28738', 0.12);
 
-  const matSteelPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32 });
-  const matAPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32, transparent: true, opacity: 1.0 });
-  const matBPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#a5b0bf', metalness: 0.92, roughness: 0.28, envMapIntensity: 1.32, transparent: true, opacity: 1.0 });
+  // Large flat outer structural plates in satin brushed industrial orange
+  const matSteelPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#e06310', metalness: 0.44, roughness: 0.30, clearcoat: 0.36, clearcoatRoughness: 0.24, envMapIntensity: 1.25 });
+  const matAPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#f47216', metalness: 0.42, roughness: 0.28, clearcoat: 0.38, clearcoatRoughness: 0.22, envMapIntensity: 1.28, transparent: true, opacity: 1.0 });
+  const matBPlate = new THREE.MeshPhysicalMaterial({ map: plateTex, color: '#ea6a12', metalness: 0.42, roughness: 0.28, clearcoat: 0.38, clearcoatRoughness: 0.22, envMapIntensity: 1.28, transparent: true, opacity: 1.0 });
   const matEjectPlate = new THREE.MeshPhysicalMaterial({ color: '#788290', metalness: 0.88, roughness: 0.30, envMapIntensity: 1.25, transparent: true, opacity: 1.0 });
-  const matClampPlate = new THREE.MeshPhysicalMaterial({ map: steelTex, color: '#8d98a8', metalness: 0.90, roughness: 0.34, envMapIntensity: 1.2 });
+  const matClampPlate = new THREE.MeshPhysicalMaterial({ map: steelTex, color: '#cc5208', metalness: 0.46, roughness: 0.33, clearcoat: 0.32, clearcoatRoughness: 0.26, envMapIntensity: 1.18 });
   const matMirrorCavity = new THREE.MeshPhysicalMaterial({ color: '#f2f6fb', metalness: 0.99, roughness: 0.04, clearcoat: 0.9, clearcoatRoughness: 0.03, envMapIntensity: 1.85 });
   const matChromePin = new THREE.MeshPhysicalMaterial({ color: '#f5f8fc', metalness: 0.99, roughness: 0.06, envMapIntensity: 1.7 });
   const matGuideShaft = new THREE.MeshPhysicalMaterial({ color: '#f5f8fc', metalness: 0.98, roughness: 0.08, envMapIntensity: 1.65 });
@@ -922,6 +960,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const hornPinsGroup = new THREE.Group();
   cavityPlateGroup.add(eyeBoltGroup, hornPinsGroup);
 
+  const safetyStrapGroup = new THREE.Group();
+  const safetyStrapBolts: THREE.Object3D[] = [];
+  const eyeBoltBGroup = new THREE.Group();
+  const ejGuidePinsGroup = new THREE.Group();
+  const ejGuideBushingsGroup = new THREE.Group();
+
   const guideBushingsGroup = new THREE.Group();
   const sliderTopGroup = new THREE.Group();
   const topSliderBodyGroup = new THREE.Group();
@@ -932,11 +976,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
 
   const sliderRightGroup = new THREE.Group();
   const sliderLeftGroup = new THREE.Group();
-  const coolingFittingsGroup = new THREE.Group(); // A-side plugs (stay aligned with CAV-A)
-  const coolingFittingsB = new THREE.Group();     // B-side plugs (parented to bSideMaster / CORE-B!)
+  const coolingFittingsGroup = new THREE.Group(); // A-side plugs/nipples (stay aligned with CAV-A)
+  const coolingFittingsB = new THREE.Group();     // B-side plugs/nipples (parented to bSideMaster / CORE-B!)
   const moldedCaseGroup = new THREE.Group();
   const bSideMaster = new THREE.Group();
   const corePlateGroup = new THREE.Group();
+  corePlateGroup.add(eyeBoltBGroup);
   const guidePillarsGroup = new THREE.Group();
   const wearPadsGroup = new THREE.Group();        // Yellow parting-face return pads on CORE-B
   const yellowSpringsGroup = new THREE.Group();   // Blue helical return coil springs (strictly between SUPP-P & EJECT-RET)
@@ -952,6 +997,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const ejectorBoxGroup = new THREE.Group();
   const ejPlateGroup = new THREE.Group();
   const ejRetainerGroup = new THREE.Group();
+  ejRetainerGroup.add(ejGuideBushingsGroup);
   const ejRetainerBoltsGroup = new THREE.Group();
   const ejStopButtonsGroup = new THREE.Group();
   const ejectorPinsGroup = new THREE.Group();
@@ -969,12 +1015,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   moldRoot.add(
     frontBoltsGroup, topClampGroup, locatingRingGroup, cavityPlateGroup,
     guideBushingsGroup, sliderTopGroup, sliderRightGroup, sliderLeftGroup,
-    coolingFittingsGroup, moldedCaseGroup, bSideMaster
+    coolingFittingsGroup, safetyStrapGroup, moldedCaseGroup, bSideMaster
   );
   bSideMaster.add(
     corePlateGroup, coolingFittingsB, guidePillarsGroup, wearPadsGroup,
-    yellowSpringsGroup, supportPlateGroup, risersGroup, ejectorBoxGroup,
-    rearClampGroup, rearBoltsGroup
+    yellowSpringsGroup, supportPlateGroup, risersGroup, ejGuidePinsGroup,
+    ejectorBoxGroup, rearClampGroup, rearBoltsGroup
   );
 
   const frontBoltMeshes: THREE.Object3D[] = [];
@@ -1021,7 +1067,17 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     new THREE.Vector3(-2.35, -3.15, -1.8),
   ]);
   const coolHoseL = new THREE.Mesh(new THREE.TubeGeometry(hoseCurveL, 18, 0.085, 10, false), matCoolingGlow);
-  pressGroup.add(fixedPlaten, movingPlaten, decal, pressBed, coolHose, coolHoseL);
+  // Hydraulic Press KO Ejector Rod (Ø25.4 chrome shaft + M20 threaded nose tip aligned coaxially with CLAMP-B KO Ø30 bore!)
+  const koRodGroup = new THREE.Group();
+  const koShaft = new THREE.Mesh(new THREE.CylinderGeometry(12.7 * MM, 12.7 * MM, 98 * MM, 26), matChromePin);
+  koShaft.rotation.x = Math.PI / 2;
+  koShaft.position.set(0, 24 * MM, -202.2 * MM); // ends flush at movingPlaten inner face (-153.2 mm) at rest
+  const koNose = buildHelicalPipeThread(9.8, 9.6, 18.0, 2.0, matThreadSteel);
+  koNose.position.set(0, 24 * MM, -153.2 * MM); // protrudes forward into M20 EJECT-PLT socket on stroke
+  const koTipCap = new THREE.Mesh(new THREE.CircleGeometry(7.2 * MM, 20), matCavityDark);
+  koTipCap.position.set(0, 24 * MM, -135.2 * MM);
+  koRodGroup.add(koShaft, koNose, koTipCap);
+  pressGroup.add(fixedPlaten, movingPlaten, decal, pressBed, coolHose, coolHoseL, koRodGroup);
 
   // 8 vivid blue hydraulic mold clamp straps locking BOTH sides of BOTH clamping plates onto platens (ref 00:05!)
   const blueClamps: THREE.Group[] = [];
@@ -1358,12 +1414,92 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     addSiphonBaffleHole(cavityPlateGroup, 4.6, 26, -72, sy * 92, 0.02, -1, true);
   }
 
+  // 8× Precision Micro Air-Vent Channels (0.03 mm parting-line relief grooves around the cavity perimeter)
+  const matAirVent = new THREE.MeshStandardMaterial({ color: '#1a202c', metalness: 0.72, roughness: 0.45 });
+  for (const [vx, vy, vw, vh] of [
+    [-(CASE_HW + 4.8),  46, 9.2, 2.6], [-(CASE_HW + 4.8), -14, 9.2, 2.6],
+    [ (CASE_HW + 4.8),  46, 9.2, 2.6], [ (CASE_HW + 4.8), -14, 9.2, 2.6],
+    [-18,  (CASE_HH + 4.8), 2.6, 9.2], [18,  (CASE_HH + 4.8), 2.6, 9.2],
+    [-18, -(CASE_HH + 4.8), 2.6, 9.2], [18, -(CASE_HH + 4.8), 2.6, 9.2],
+  ] as [number, number, number, number][]) {
+    const vent = new THREE.Mesh(new THREE.BoxGeometry(vw * MM, vh * MM, 0.14 * MM), matAirVent);
+    vent.position.set(vx * MM, vy * MM, 0.05 * MM);
+    cavityPlateGroup.add(vent);
+  }
+
+  // 2× Precision DIN 6325 Chrome Dowel Pins (Ø8×20 mm) on CAV-A rear face mating into CLAMP-A!
+  for (const sx of [-1, 1]) {
+    const dowelPin = new THREE.Mesh(new THREE.CylinderGeometry(3.98 * MM, 3.98 * MM, 20 * MM, 20), matChromePin);
+    dowelPin.rotation.x = Math.PI / 2;
+    dowelPin.position.set(sx * 88 * MM, 22 * MM, 45.4 * MM);
+    cavityPlateGroup.add(dowelPin);
+    addBoreLiner(cavityPlateGroup, 4.1, 10.2, sx * 88, 22, 40.3, { chamferRear: true, segs: 20 });
+  }
+
+  // 2× Hardened Tapered Side Interlocks — FEMALE V-pocket blocks on CAV-A flanks (±110..122 mm, Y = +18 mm)
+  for (const sx of [-1, 1]) {
+    const ilBlock = new THREE.Mesh(new THREE.BoxGeometry(12 * MM, 28 * MM, 26 * MM), matBushingDark);
+    ilBlock.position.set(sx * 116 * MM, 18 * MM, 13 * MM);
+    ilBlock.castShadow = true;
+    const ilSlot = new THREE.Mesh(new THREE.BoxGeometry(6.4 * MM, 14.4 * MM, 13 * MM), matCavityDark);
+    ilSlot.position.set(sx * 116 * MM, 18 * MM, 6.2 * MM);
+    const ilRim = new THREE.Mesh(new THREE.BoxGeometry(12.2 * MM, 15.2 * MM, 0.4 * MM), matSteelChamfer);
+    ilRim.position.set(sx * 116 * MM, 18 * MM, 0.1 * MM);
+    cavityPlateGroup.add(ilBlock, ilSlot, ilRim);
+    // Machined Pry Bar Slots on CAV-A vertical corners at the parting line (Y = ±122 mm)
+    for (const sy of [-1, 1]) {
+      const pryCut = new THREE.Mesh(new THREE.BoxGeometry(2.6 * MM, 18 * MM, 3.6 * MM), matCavityDark);
+      pryCut.position.set(sx * (PLATE_W * 0.5 - 0.6) * MM, sy * 122 * MM, 1.8 * MM);
+      const pryLip = new THREE.Mesh(new THREE.BoxGeometry(0.45 * MM, 19.6 * MM, 4.2 * MM), matSteelChamfer);
+      pryLip.position.set(sx * (PLATE_W * 0.5 + 0.08) * MM, sy * 122 * MM, 2.0 * MM);
+      cavityPlateGroup.add(pryCut, pryLip);
+    }
+    // Real M8 tapped mounting bore on CAV-A flank for transport safety strap (Y = +52 mm, Z = +11 mm)
+    addTappedHoleSleeve(cavityPlateGroup, 4.05, 10.0, sx * (PLATE_W * 0.5 - 5.0), 52, 11, 1.25, {
+      axis: sx === 1 ? '+x' : '-x',
+      chamferMouth: true,
+      mouthSide: 1,
+    });
+  }
+
+  // Symmetric painted-steel Mold Transport Safety Straps locking CAV-A ↔ CORE-B at Y = +52 mm!
+  const matSafetyStrapRed = new THREE.MeshPhysicalMaterial({ color: '#dc2626', metalness: 0.35, roughness: 0.34, clearcoat: 0.42 });
+  for (const sx of [-1, 1] as const) {
+    const strapUnit = new THREE.Group();
+    strapUnit.userData.side = sx;
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6 * MM, 15.6 * MM, 36.0 * MM),
+      matSafetyStrapRed
+    );
+    bar.position.set(sx * (PLATE_W * 0.5 + 3.0) * MM, 52 * MM, 0);
+    bar.castShadow = true;
+    const barChamfer = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5 * MM, 16.4 * MM, 36.8 * MM),
+      matSteelChamfer
+    );
+    barChamfer.position.set(sx * (PLATE_W * 0.5 + 0.25) * MM, 52 * MM, 0);
+    const hazardStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35 * MM, 3.0 * MM, 30.0 * MM),
+      matAmberSpring
+    );
+    hazardStripe.position.set(sx * (PLATE_W * 0.5 + 5.9) * MM, 52 * MM, 0);
+    strapUnit.add(bar, barChamfer, hazardStripe);
+    for (const sz of [-11, 11]) {
+      const sBolt = buildHelicalBolt(5.8, 6.2, 3.6, 15, 1.25);
+      sBolt.rotation.y = sx === 1 ? Math.PI / 2 : -Math.PI / 2;
+      sBolt.position.set(sx * (PLATE_W * 0.5 + 5.6) * MM, 52 * MM, sz * MM);
+      strapUnit.add(sBolt);
+      safetyStrapBolts.push(sBolt);
+    }
+    safetyStrapGroup.add(strapUnit);
+  }
+
   // CNC-Engraved ABDELKADER BAHRI + MADE IN TUNISIA markings on A-Plate (front face & BOTH flanks!)
   addCncMark(cavityPlateGroup, 'CAV-A', 76, 18, [0, -104, 0.05], [0, Math.PI, 0], 'MADE IN TUNISIA', false);
   addCncMark(cavityPlateGroup, 'CAV-A', 72, 18, [PLATE_W * 0.5 + 0.85, -48, 22], [0, Math.PI / 2, 0], 'MADE IN TUNISIA', true);
   addCncMark(cavityPlateGroup, 'CAV-A', 72, 18, [-(PLATE_W * 0.5 + 0.85), -48, 22], [0, -Math.PI / 2, 0], 'MADE IN TUNISIA', true);
 
-  // IN / OUT laser-etched port labels beside blue cooling plugs
+  // IN / OUT laser-etched port labels beside cooling plugs & brass quick-connect nipples
   for (const [side, py, tex] of [[1, 92, matPortIn], [1, -92, matPortOut], [-1, 92, matPortIn], [-1, -92, matPortOut]] as const) {
     const lbl = new THREE.Mesh(new THREE.PlaneGeometry(18 * MM, 9 * MM), tex);
     lbl.rotation.y = side * Math.PI * 0.5;
@@ -1485,21 +1621,36 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const rightSl = buildSlider(24, 96, 22, []);
   rightSl.position.set(54 * MM, -4 * MM, 11 * MM);
   for (const ry of [-28, 28]) {
-    addBoreLiner(sliderRightGroup, 3.8, 23.0, 54, ry, 11, { chamferFront: true, chamferRear: true, segs: 18 });
+    addCounterboreLiner(sliderRightGroup, 5.4, 3.05, 18.8, 22.0, 54, ry);
+    addTappedHoleSleeve(sliderRightGroup, 3.05, 16, 54, ry, 10.8, 1.0, { chamferMouth: true, mouthSide: 1 });
+    const rBolt = buildHelicalBolt(4.8, 5.2, 2.9, 16, 1.0);
+    rBolt.position.set(54 * MM, ry * MM, 18.8 * MM); // 0.3 mm sub-flush inside SLD-R!
+    sliderRightGroup.add(rBolt);
   }
+  // Bronze ball-detent / spring retainer plug flush at outer edge of SLD-R
+  const rDetent = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 3.2 * MM, 4.0 * MM, 16), matBronze);
+  rDetent.rotation.z = Math.PI / 2;
+  rDetent.position.set(65.8 * MM, 18 * MM, 11 * MM);
   // Real 20° angled cam horn-pin through-bore inside SLD-R!
   addBoreLiner(sliderRightGroup, 5.2, 27.0, 54, -4, 11, { dir: new THREE.Vector3(S20, 0, -C20), chamferFront: true, chamferRear: true, segs: 20 });
-  sliderRightGroup.add(rightSl);
+  sliderRightGroup.add(rightSl, rDetent);
   addCncMark(sliderRightGroup, 'SLD-R', 52, 12, [66.8, -4, 11], [0, Math.PI / 2, Math.PI / 2], 'SKD61', false);
 
   const leftSl = buildSlider(20, 72, 22, []);
   leftSl.position.set(-52 * MM, 14 * MM, 11 * MM); // Y = -22..+50 mm -> 22 mm clear of runner at Y = -44 mm!
   for (const ly of [-8, 36]) {
-    addBoreLiner(sliderLeftGroup, 3.6, 23.0, -52, ly, 11, { chamferFront: true, chamferRear: true, segs: 18 });
+    addCounterboreLiner(sliderLeftGroup, 5.4, 3.05, 18.8, 22.0, -52, ly);
+    addTappedHoleSleeve(sliderLeftGroup, 3.05, 16, -52, ly, 10.8, 1.0, { chamferMouth: true, mouthSide: 1 });
+    const lBolt = buildHelicalBolt(4.8, 5.2, 2.9, 16, 1.0);
+    lBolt.position.set(-52 * MM, ly * MM, 18.8 * MM); // 0.3 mm sub-flush inside SLD-L!
+    sliderLeftGroup.add(lBolt);
   }
+  const lDetent = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 3.2 * MM, 4.0 * MM, 16), matBronze);
+  lDetent.rotation.z = Math.PI / 2;
+  lDetent.position.set(-61.8 * MM, -10 * MM, 11 * MM);
   // Real 20° angled cam horn-pin through-bore inside SLD-L!
   addBoreLiner(sliderLeftGroup, 5.2, 26.0, -52, 14, 11, { dir: new THREE.Vector3(-S20, 0, -C20), chamferFront: true, chamferRear: true, segs: 20 });
-  sliderLeftGroup.add(leftSl);
+  sliderLeftGroup.add(leftSl, lDetent);
   addCncMark(sliderLeftGroup, 'SLD-L', 48, 11, [-62.8, 14, 11], [0, -Math.PI / 2, Math.PI / 2], 'SKD61', false);
 
   // Blue anodized cooling plugs with REAL 3D tapered external G1/4" helical pipe threads (filetage extérieur)
@@ -1537,14 +1688,63 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     g.userData.side = side;
     return g;
   };
+  /** Machined brass DME/Hasco quick-connect cooling nipple with color-coded IN/OUT collar & open bore */
+  const buildQuickConnectNipple = (xMM: number, yMM: number, zMM: number, side: -1 | 1, isInlet: boolean) => {
+    const g = new THREE.Group();
+    const localHead = new THREE.Group();
+    const matBand = isInlet ? matBluePlug : matSafetyStrapRed;
+    // Flange washer + NBR O-ring seated flush against plate flank
+    const flange = new THREE.Mesh(new THREE.CylinderGeometry(7.6 * MM, 7.6 * MM, 1.4 * MM, 24), matBronze);
+    flange.rotation.x = Math.PI / 2;
+    flange.position.z = -1.8 * MM;
+    const oSeal = new THREE.Mesh(new THREE.TorusGeometry(6.2 * MM, 0.65 * MM, 10, 24), matCavityDark);
+    oSeal.position.z = -2.5 * MM;
+    // Hex wrench body
+    const hex = new THREE.Mesh(new THREE.CylinderGeometry(6.6 * MM, 6.6 * MM, 6.0 * MM, 6), matBronze);
+    hex.rotation.x = Math.PI / 2;
+    hex.position.z = 1.9 * MM;
+    // Color-coded anodized IN (blue) / OUT (red) circuit identification ring
+    const idRing = new THREE.Mesh(new THREE.CylinderGeometry(5.6 * MM, 5.6 * MM, 2.4 * MM, 24), matBand);
+    idRing.rotation.x = Math.PI / 2;
+    idRing.position.z = 6.1 * MM;
+    // Quick-disconnect stepped locking barb nose
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(4.4 * MM, 4.4 * MM, 5.2 * MM, 24), matBronze);
+    neck.rotation.x = Math.PI / 2;
+    neck.position.z = 9.8 * MM;
+    const barb = new THREE.Mesh(new THREE.CylinderGeometry(5.2 * MM, 5.4 * MM, 3.6 * MM, 24), matBronze);
+    barb.rotation.x = Math.PI / 2;
+    barb.position.z = 14.0 * MM;
+    const nose = new THREE.Mesh(new THREE.CylinderGeometry(4.3 * MM, 5.1 * MM, 2.2 * MM, 24), matBronze);
+    nose.rotation.x = Math.PI / 2;
+    nose.position.z = 16.9 * MM;
+    // Real hollow bore + bright chamfered mouth ring
+    const boreRing = new THREE.Mesh(new THREE.RingGeometry(2.8 * MM, 4.2 * MM, 24), matSteelChamfer);
+    boreRing.position.z = 18.04 * MM;
+    const boreHole = new THREE.Mesh(new THREE.CircleGeometry(2.8 * MM, 20), matCavityDark);
+    boreHole.position.z = 18.06 * MM;
+    // Tapered helical external G1/4" male brass pipe thread extending into plate bore
+    const pipeThread = buildHelicalPipeThread(6.22, 5.55, 13.5, 1.337, matPipeThreadBrass);
+    pipeThread.position.z = -2.5 * MM;
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(4.4 * MM, 3.5 * MM, 1.4 * MM, 20), matBronze);
+    tip.rotation.x = Math.PI / 2;
+    tip.position.z = -16.4 * MM;
+
+    localHead.add(flange, oSeal, hex, idRing, neck, barb, nose, boreRing, boreHole, pipeThread, tip);
+    localHead.rotation.y = side === 1 ? Math.PI / 2 : -Math.PI / 2;
+    g.add(localHead);
+    g.position.set((xMM + side * 2.5) * MM, yMM * MM, zMM * MM);
+    g.userData.side = side;
+    return g;
+  };
   for (const sy of [-1, 1]) {
+    // Active +X ports get brass quick-connect nipples (IN=blue, OUT=red); dead-end -X ports stay sealed with blue hex plugs!
     coolingFittingsGroup.add(
-      buildCoolingPlug(PLATE_W * 0.5, sy * 92, 28, 1),
+      buildQuickConnectNipple(PLATE_W * 0.5, sy * 92, 28, 1, sy === 1),
       buildCoolingPlug(-PLATE_W * 0.5, sy * 92, 28, -1)
     );
-    // B-side plugs live strictly inside coolingFittingsB (child of bSideMaster!) so they NEVER float away from CORE-B!
+    // B-side plugs & nipples live strictly inside coolingFittingsB (child of bSideMaster!) so they NEVER float away from CORE-B!
     coolingFittingsB.add(
-      buildCoolingPlug(PLATE_W * 0.5, sy * 72, -26, 1),
+      buildQuickConnectNipple(PLATE_W * 0.5, sy * 72, -26, 1, sy === 1),
       buildCoolingPlug(-PLATE_W * 0.5, sy * 72, -26, -1)
     );
   }
@@ -1584,8 +1784,27 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const bx of [-34, 34]) {
     addTappedHoleSleeve(topClampGroup, 4.0, 17, bx, 0, 62.5, 1.25, { chamferMouth: true, mouthSide: 1 }); // Female M8 tapped sleeves wrapping 55.0..70.8 mm!
   }
+  for (const sx of [-1, 1]) {
+    addBoreLiner(topClampGroup, 4.1, 10.4, sx * 88, 22, 50.6, { chamferRear: true, segs: 20 }); // Mating DIN 6325 dowel bores for CAV-A!
+  }
   addCncMark(topClampGroup, 'CLAMP-A', 102, 22, [0, -82, 71.1], [0, 0, 0], 'MADE IN TUNISIA', false);
   addCncMark(topClampGroup, 'CLAMP-A', 64, 15, [CLAMP_W * 0.5 + 0.85, 0, 58.1], [0, Math.PI / 2, 0], 'MADE IN TUNISIA', true);
+
+  // Riveted Anodized Aluminum Mold Identification Nameplate on CLAMP-A upper front face (clear of locating ring & M12 bolts)
+  const nameplateMat = new THREE.MeshStandardMaterial({
+    map: makeMoldNameplateTexture(),
+    metalness: 0.62,
+    roughness: 0.34,
+  });
+  const nameplateMesh = new THREE.Mesh(new THREE.BoxGeometry(78 * MM, 24 * MM, 1.2 * MM), nameplateMat);
+  nameplateMesh.position.set(0, 88 * MM, 71.4 * MM);
+  topClampGroup.add(nameplateMesh);
+  for (const [rx, ry] of [[-35.4, 96.4], [35.4, 96.4], [-35.4, 79.6], [35.4, 79.6]]) {
+    const rivet = new THREE.Mesh(new THREE.CylinderGeometry(1.3 * MM, 1.3 * MM, 0.8 * MM, 12), matChromePin);
+    rivet.rotation.x = Math.PI / 2;
+    rivet.position.set(rx * MM, ry * MM, 72.1 * MM);
+    topClampGroup.add(rivet);
+  }
 
   // Forged DIN 580 M10 lifting eye-bolt with REAL 3D external helical V-thread (filetage extérieur) pivoted at CAV-A top face (0, +135 mm, +22.7 mm)!
   eyeBoltGroup.position.set(0, PLATE_H * 0.5 * MM, 22.7 * MM);
@@ -1732,6 +1951,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     }
   }
   ejCoords.forEach(([ex, ey]) => coreShape.holes.push(createCirclePath(ex * MM, ey * MM, 2.35 * MM))); // Ejector pins Ø4.7
+  coreShape.holes.push(createCirclePath(0, 0, 3.2 * MM, 18)); // Sprue puller Z-pin bore Ø6.4!
   const corePlateMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(coreShape, { depth: 45.4 * MM, bevelEnabled: false }),
     matBPlate
@@ -1769,6 +1989,88 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   ejCoords.forEach(([ex, ey]) => {
     addBoreLiner(corePlateGroup, 2.35, 45.2, ex, ey, -22.7, { chamferFront: true, chamferRear: true, segs: 14 });
   });
+  addBoreLiner(corePlateGroup, 3.2, 45.2, 0, 0, -22.7, { chamferRear: true, segs: 18 }); // Sprue puller pin bore inside CORE-B
+
+  // 2× Hardened Tapered Side Interlocks — MALE wedge blocks on CORE-B flanks mating straight into CAV-A V-slots!
+  for (const sx of [-1, 1]) {
+    const ilBase = new THREE.Mesh(new THREE.BoxGeometry(12 * MM, 28 * MM, 26 * MM), matBushingDark);
+    ilBase.position.set(sx * 116 * MM, 18 * MM, -13 * MM);
+    ilBase.castShadow = true;
+    const ilTongue = new THREE.Mesh(new THREE.BoxGeometry(6.0 * MM, 13.6 * MM, 11.5 * MM), matGoldWedge);
+    ilTongue.position.set(sx * 116 * MM, 18 * MM, 5.6 * MM);
+    ilTongue.castShadow = true;
+    corePlateGroup.add(ilBase, ilTongue);
+    // Machined Pry Bar Slots on CORE-B vertical corners at the parting line (Y = ±122 mm)
+    for (const sy of [-1, 1]) {
+      const pryCutB = new THREE.Mesh(new THREE.BoxGeometry(2.6 * MM, 18 * MM, 3.6 * MM), matCavityDark);
+      pryCutB.position.set(sx * (PLATE_W * 0.5 - 0.6) * MM, sy * 122 * MM, -1.8 * MM);
+      const pryLipB = new THREE.Mesh(new THREE.BoxGeometry(0.45 * MM, 19.6 * MM, 4.2 * MM), matSteelChamfer);
+      pryLipB.position.set(sx * (PLATE_W * 0.5 + 0.08) * MM, sy * 122 * MM, -2.0 * MM);
+      corePlateGroup.add(pryCutB, pryLipB);
+    }
+    // Real M8 tapped mounting bore on CORE-B flank for transport safety strap (Y = +52 mm, Z = -11 mm)
+    addTappedHoleSleeve(corePlateGroup, 4.05, 9.5, sx * (PLATE_W * 0.5 - 4.75), 52, -11, 1.25, {
+      axis: sx === 1 ? '+x' : '-x',
+      chamferMouth: true,
+      mouthSide: 1,
+    });
+  }
+
+  // B-Side M10×1.5 tapped lifting hole & removable forged DIN 580 eye-bolt on top face of CORE-B (0, +135, -22.7 mm)!
+  const eyeBMouthRing = new THREE.Mesh(new THREE.RingGeometry(5.16 * MM, 7.2 * MM, 32), matSteelChamfer);
+  eyeBMouthRing.rotation.x = -Math.PI / 2;
+  eyeBMouthRing.position.set(0, (PLATE_H * 0.5 + 0.08) * MM, -22.7 * MM);
+  const eyeBSpotface = new THREE.Mesh(
+    new THREE.RingGeometry(7.2 * MM, 12.6 * MM, 32),
+    new THREE.MeshStandardMaterial({ color: '#2b3340', metalness: 0.85, roughness: 0.32, side: THREE.DoubleSide })
+  );
+  eyeBSpotface.rotation.x = -Math.PI / 2;
+  eyeBSpotface.position.set(0, (PLATE_H * 0.5 + 0.05) * MM, -22.7 * MM);
+  addTappedHoleSleeve(corePlateGroup, 5.16, 16.0, 0, PLATE_H * 0.5 - 8.0, -22.7, 1.5, {
+    axis: 'y',
+    chamferMouth: true,
+    mouthSide: 1,
+  });
+  const eyeBBottom = new THREE.Mesh(new THREE.CircleGeometry(5.20 * MM, 28), matCavityDark);
+  eyeBBottom.rotation.x = -Math.PI / 2;
+  eyeBBottom.position.set(0, (PLATE_H * 0.5 - 16.2) * MM, -22.7 * MM);
+  corePlateGroup.add(eyeBMouthRing, eyeBSpotface, eyeBBottom);
+
+  eyeBoltBGroup.position.set(0, PLATE_H * 0.5 * MM, -22.7 * MM);
+  const eyeBThread = buildHelicalPipeThread(5.0, 4.92, 14.8, 1.5, matThreadSteel);
+  eyeBThread.rotation.x = -Math.PI / 2;
+  eyeBThread.position.set(0, -0.9 * MM, 0);
+  const eyeBTipCap = new THREE.Mesh(new THREE.CircleGeometry(4.92 * 0.84 * 0.78 * MM, 24), matCavityDark);
+  eyeBTipCap.rotation.x = Math.PI / 2;
+  eyeBTipCap.position.set(0, -15.7 * MM, 0);
+  const eyeBRelief = new THREE.Mesh(new THREE.CylinderGeometry(4.0 * MM, 4.0 * MM, 2.0 * MM, 24), matCavityDark);
+  eyeBRelief.position.set(0, -0.5 * MM, 0);
+  const eyeBCollarPts = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(11.6 * MM, 0),
+    new THREE.Vector2(12.0 * MM, 1.2 * MM),
+    new THREE.Vector2(11.8 * MM, 3.4 * MM),
+    new THREE.Vector2(9.2 * MM, 7.2 * MM),
+    new THREE.Vector2(7.6 * MM, 10.0 * MM),
+    new THREE.Vector2(0, 10.0 * MM),
+  ];
+  const eyeBCollar = new THREE.Mesh(new THREE.LatheGeometry(eyeBCollarPts, 32), matChromePin);
+  eyeBCollar.castShadow = true;
+  const eyeBRing = new THREE.Mesh(new THREE.TorusGeometry(13.5 * MM, 4.4 * MM, 20, 40), matChromePin);
+  eyeBRing.position.set(0, 23.0 * MM, 0);
+  eyeBRing.castShadow = true;
+  const eyeBSeatRing = new THREE.Mesh(new THREE.RingGeometry(4.8 * MM, 12.0 * MM, 32), matSteelChamfer);
+  eyeBSeatRing.rotation.x = Math.PI / 2;
+  eyeBSeatRing.position.set(0, 0.04 * MM, 0);
+  eyeBoltBGroup.add(eyeBThread, eyeBTipCap, eyeBRelief, eyeBCollar, eyeBRing, eyeBSeatRing);
+
+  // IN / OUT laser-etched port labels beside CORE-B cooling nipples & plugs
+  for (const [side, py, tex] of [[1, 72, matPortIn], [1, -72, matPortOut], [-1, 72, matPortIn], [-1, -72, matPortOut]] as const) {
+    const lblB = new THREE.Mesh(new THREE.PlaneGeometry(18 * MM, 9 * MM), tex);
+    lblB.rotation.y = side * Math.PI * 0.5;
+    lblB.position.set(side * (PLATE_W * 0.5 + 0.88) * MM, (py - 12) * MM, -26 * MM);
+    corePlateGroup.add(lblB);
+  }
 
   // 4× vivid green corner guide-sleeve rings recessed cleanly inside B-plate (zero Z-fight at parting line!)
   for (const sx of [-1, 1]) {
@@ -1915,6 +2217,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     }
   }
   ejCoords.forEach(([ex, ey]) => suppShape.holes.push(createCirclePath(ex * MM, ey * MM, 2.35 * MM))); // Ejector pins Ø4.7
+  suppShape.holes.push(createCirclePath(0, 0, 3.2 * MM, 18)); // Sprue puller Z-pin bore Ø6.4!
   const suppMesh = new THREE.Mesh(
     new THREE.ExtrudeGeometry(suppShape, { depth: 20.5 * MM, bevelEnabled: true, bevelThickness: 0.6 * MM, bevelSize: 0.6 * MM, bevelSegments: 2 }),
     matClampPlate
@@ -1929,10 +2232,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       addBoreLiner(supportPlateGroup, 6.6, 21.6, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -56.25, { chamferFront: true, chamferRear: true, segs: 20 });
       addSeatPocket(supportPlateGroup, 5.7, 13.0, sx * 46, sy * 92, -67.12, -1); // Coil spring seat recess
     }
+    for (const sy of [-1, 1]) {
+      addBoreLiner(supportPlateGroup, 4.1, 10.2, sx * 88, sy * 68, -62.0, { chamferRear: true, segs: 18 }); // Dowel bores from RISERs
+    }
   }
   ejCoords.forEach(([ex, ey]) => {
     addBoreLiner(supportPlateGroup, 2.35, 21.6, ex, ey, -56.25, { chamferFront: true, chamferRear: true, segs: 14 });
   });
+  addBoreLiner(supportPlateGroup, 3.2, 21.6, 0, 0, -56.25, { chamferFront: true, chamferRear: true, segs: 18 }); // Sprue puller bore
   addSeatPocket(supportPlateGroup, 0.2, 11.8, 0, -18, -67.12, -1); // Central bronze support-pillar seat socket!
 
   // Central bronze/gold support pillar spanning 0.00 mm FLUSH between SUPP-P (-67.1) & CLAMP-B (-127.8)
@@ -1957,6 +2264,14 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     targetRiserGroup.add(riser);
     for (const sy of [-1, 1]) {
       addBoreLiner(targetRiserGroup, 6.6, 60.6, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -97.45, { chamferFront: true, chamferRear: true, segs: 20 });
+      // DIN 6325 Chrome Dowel Pins (Ø8 mm) protruding from both ends of RISER into SUPP-P and CLAMP-B!
+      const dFront = new THREE.Mesh(new THREE.CylinderGeometry(3.98 * MM, 3.98 * MM, 16 * MM, 18), matChromePin);
+      dFront.rotation.x = Math.PI / 2;
+      dFront.position.set(sx * 88 * MM, sy * 68 * MM, -67.1 * MM);
+      const dRear = new THREE.Mesh(new THREE.CylinderGeometry(3.98 * MM, 3.98 * MM, 16 * MM, 18), matChromePin);
+      dRear.rotation.x = Math.PI / 2;
+      dRear.position.set(sx * 88 * MM, sy * 68 * MM, -127.8 * MM);
+      targetRiserGroup.add(dFront, dRear);
     }
     const rTex = makeBoldRiserNameTexture(sx === 1 ? 'RISER-R' : 'RISER-L');
     const rMat = new THREE.MeshBasicMaterial({ map: rTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
@@ -1968,9 +2283,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     targetRiserGroup.add(rPlane);
   }
 
-  // Ejector Plate (-126.4..-109.6) & Ejector Retainer (-110.4..-95.6) with REAL Ø26 mm pillar bore, return/ejector bores & M8 bolt holes!
+  // Ejector Plate (-126.4..-109.6) & Ejector Retainer (-110.4..-95.6) with REAL Ø26 mm pillar bore, return/ejector bores, Ø18 mm ejector guide-bushing bores & M8 bolt holes!
   const ejPlateShape = createRoundedRectShape(59 * MM, 118 * MM, 3 * MM);
   ejPlateShape.holes.push(createCirclePath(0, -18 * MM, 13.0 * MM, 24)); // Central bronze support pillar clearance!
+  for (const sy of [-1, 1]) ejPlateShape.holes.push(createCirclePath(0, sy * 82 * MM, 9.0 * MM, 24)); // Ejector guide-bushing bores
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) ejPlateShape.holes.push(createCirclePath(sx * 46 * MM, sy * 48 * MM, 4.1 * MM, 16));
   const ejPlate = new THREE.Mesh(
     new THREE.ExtrudeGeometry(ejPlateShape, { depth: 16 * MM, bevelEnabled: true, bevelThickness: 0.4 * MM, bevelSize: 0.4 * MM, bevelSegments: 2 }),
@@ -1981,6 +2297,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // EJECT-RET with TRUE Ø13.2×6.6 mm front counterbore pockets so ejBolt heads sit sub-flush (Z = -110.4 .. -95.6 mm)!
   const ejRetRearShape = createRoundedRectShape(59 * MM, 118 * MM, 3 * MM);
   ejRetRearShape.holes.push(createCirclePath(0, -18 * MM, 13.0 * MM, 24)); // Central bronze support pillar clearance!
+  for (const sy of [-1, 1]) ejRetRearShape.holes.push(createCirclePath(0, sy * 82 * MM, 9.0 * MM, 24)); // Ejector guide-bushing bores
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       ejRetRearShape.holes.push(createCirclePath(sx * 46 * MM, sy * 92 * MM, 5.7 * MM, 20)); // Return pins
@@ -1988,6 +2305,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     }
   }
   ejCoords.forEach(([ex, ey]) => ejRetRearShape.holes.push(createCirclePath(ex * MM, ey * MM, 2.35 * MM, 14))); // Ejector pins
+  ejRetRearShape.holes.push(createCirclePath(0, 0, 3.2 * MM, 18)); // Sprue puller Z-pin bore
   const ejRetRear = new THREE.Mesh(
     new THREE.ExtrudeGeometry(ejRetRearShape, { depth: 7.8 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
     matEjectPlate
@@ -1995,6 +2313,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   ejRetRear.position.z = -110.2 * MM; // spans -110.4 .. -102.2 mm
   const ejRetFrontShape = createRoundedRectShape(59 * MM, 118 * MM, 3 * MM);
   ejRetFrontShape.holes.push(createCirclePath(0, -18 * MM, 13.0 * MM, 24));
+  for (const sy of [-1, 1]) ejRetFrontShape.holes.push(createCirclePath(0, sy * 82 * MM, 9.0 * MM, 24)); // Ejector guide-bushing bores
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
       ejRetFrontShape.holes.push(createCirclePath(sx * 46 * MM, sy * 92 * MM, 5.7 * MM, 20));
@@ -2002,6 +2321,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     }
   }
   ejCoords.forEach(([ex, ey]) => ejRetFrontShape.holes.push(createCirclePath(ex * MM, ey * MM, 2.35 * MM, 14)));
+  ejRetFrontShape.holes.push(createCirclePath(0, 0, 3.2 * MM, 18)); // Sprue puller Z-pin bore
   const ejRetFront = new THREE.Mesh(
     new THREE.ExtrudeGeometry(ejRetFrontShape, { depth: 6.2 * MM, bevelEnabled: true, bevelThickness: 0.2 * MM, bevelSize: 0.2 * MM, bevelSegments: 2 }),
     matEjectPlate
@@ -2009,6 +2329,42 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   ejRetFront.position.z = -102.0 * MM; // spans -102.2 .. -95.6 mm
   ejPlateGroup.add(ejPlate);
   ejRetainerGroup.add(ejRetRear, ejRetFront);
+
+  // 2× Hard-Chrome Ejector Guide Pins (Ø12 mm, spanning CLAMP-B -127.8 .. SUPP-P -67.1) + Flanged Bronze Self-Lubricating Guide Bushings!
+  for (const sy of [-1, 1]) {
+    const egPin = new THREE.Mesh(new THREE.CylinderGeometry(5.98 * MM, 5.98 * MM, 60.7 * MM, 24), matGuideShaft);
+    egPin.rotation.x = Math.PI / 2;
+    egPin.position.set(0, sy * 82 * MM, -97.45 * MM);
+    egPin.castShadow = true;
+    const egPinTip = new THREE.Mesh(new THREE.CylinderGeometry(4.5 * MM, 5.98 * MM, 2.4 * MM, 20), matChromePin);
+    egPinTip.rotation.x = Math.PI / 2;
+    egPinTip.position.set(0, sy * 82 * MM, -65.9 * MM);
+    ejGuidePinsGroup.add(egPin, egPinTip);
+
+    // Locating bore liners on SUPP-P and CLAMP-B
+    addBoreLiner(supportPlateGroup, 6.2, 8.0, 0, sy * 82, -63.1, { chamferRear: true, segs: 20 });
+    addBoreLiner(rearClampGroup, 6.2, 10.0, 0, sy * 82, -132.8, { chamferFront: true, segs: 20 });
+    addBoreLiner(ejRetainerGroup, 9.0, 14.8, 0, sy * 82, -103.0, { chamferFront: true, chamferRear: true, segs: 22 });
+    addBoreLiner(ejPlateGroup, 9.0, 16.8, 0, sy * 82, -118.0, { chamferFront: true, chamferRear: true, segs: 22 });
+
+    // Flanged self-lubricating bronze guide bushing seated cleanly inside EJECT-RET & EJECT-PLT
+    const egBushBody = new THREE.Mesh(new THREE.CylinderGeometry(8.9 * MM, 8.9 * MM, 30.8 * MM, 24, 1, true), matBronze);
+    egBushBody.rotation.x = Math.PI / 2;
+    egBushBody.position.set(0, sy * 82 * MM, -111.0 * MM);
+    const egBushInner = new THREE.Mesh(new THREE.CylinderGeometry(6.15 * MM, 6.15 * MM, 31.0 * MM, 24, 1, true), matBronze);
+    egBushInner.rotation.x = Math.PI / 2;
+    egBushInner.material = matBronze.clone();
+    (egBushInner.material as THREE.MeshPhysicalMaterial).side = THREE.BackSide;
+    egBushInner.position.set(0, sy * 82 * MM, -111.0 * MM);
+    const egBushFlange = new THREE.Mesh(new THREE.RingGeometry(6.15 * MM, 11.4 * MM, 26), matBronze);
+    egBushFlange.position.set(0, sy * 82 * MM, -95.4 * MM);
+    const egBushLip = new THREE.Mesh(new THREE.CylinderGeometry(11.4 * MM, 11.4 * MM, 2.2 * MM, 26, 1, true), matBronze);
+    egBushLip.rotation.x = Math.PI / 2;
+    egBushLip.position.set(0, sy * 82 * MM, -94.5 * MM);
+    const egBushFrontRing = new THREE.Mesh(new THREE.RingGeometry(6.15 * MM, 11.4 * MM, 26), matBronze);
+    egBushFrontRing.position.set(0, sy * 82 * MM, -93.4 * MM);
+    ejGuideBushingsGroup.add(egBushBody, egBushInner, egBushFlange, egBushLip, egBushFrontRing);
+  }
   // 4× Ejector stop buttons (Z=-127.8..-126.4) + 4× counterbored M8 bolts (head -102.2..-96.0 = 0.4 mm sub-flush!)
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
@@ -2052,6 +2408,20 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     epHead.position.set(ex * MM, ey * MM, -112.0 * MM);
     ejPinsOnlyGroup.add(ep, epHead);
   });
+  // Central Sprue Puller Z-Pin (Ø6.0 mm shaft entering CORE-B cold-slug well at (0, 0, -4 mm) with undercut hook tip!)
+  const spPin = new THREE.Mesh(new THREE.CylinderGeometry(3.0 * MM, 3.0 * MM, 108.8 * MM, 16), matChromePin);
+  spPin.rotation.x = Math.PI / 2;
+  spPin.position.set(0, 0, -55.6 * MM);
+  const spHead = new THREE.Mesh(new THREE.CylinderGeometry(5.2 * MM, 5.2 * MM, 4.0 * MM, 18), matChromePin);
+  spHead.rotation.x = Math.PI / 2;
+  spHead.position.set(0, 0, -112.0 * MM);
+  const spHook = new THREE.Mesh(new THREE.BoxGeometry(4.2 * MM, 1.4 * MM, 3.0 * MM), matBushingDark);
+  spHook.rotation.z = 0.42;
+  spHook.position.set(0, 1.4 * MM, -2.0 * MM); // Undercut Z-hook gripping cooled cold-slug sprue!
+  ejPinsOnlyGroup.add(spPin, spHead, spHook);
+  addBoreLiner(ejRetainerGroup, 3.2, 14.8, 0, 0, -103.0, { chamferFront: true, segs: 18 });
+  addSeatPocket(ejRetainerGroup, 3.2, 5.4, 0, 0, -110.42, -1);
+  addSeatPocket(ejPlateGroup, 0.2, 5.4, 0, 0, -109.58, 1);
   // 4× REAL Stepped Return Pins (Ø16×5 mm retainer head seated at Z = -110 mm, shaft runs 110 mm -> Z = 0!)
   for (const sx of [-1, 1]) {
     for (const sy of [-1, 1]) {
@@ -2086,6 +2456,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     addCounterboreLiner(rearClampGroup, 10.5, 6.6, -140.2, -153.2, sx * REAR_BOLT_X, sy * REAR_BOLT_Y);
     addBoreLiner(rearClampGroup, 6.6, 12.4, sx * REAR_BOLT_X, sy * REAR_BOLT_Y, -134.0, { chamferFront: true });
+    addBoreLiner(rearClampGroup, 4.1, 10.2, sx * 88, sy * 68, -132.9, { chamferFront: true, segs: 18 }); // Dowel bores from RISERs
     addSeatPocket(rearClampGroup, 0.2, 8.4, sx * 46, sy * 68, -127.78, 1); // Stop-button landing pad on CLAMP-B
   }
   addBoreLiner(rearClampGroup, 15.0, 25.4, 0, 24, -140.5, { chamferFront: true, chamferRear: true, segs: 28 }); // KO Ø30 bore liner!
@@ -3073,6 +3444,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     sliderRightGroup.visible = v;
     sliderLeftGroup.visible = v;
     coolingFittingsGroup.visible = v;
+    safetyStrapGroup.visible = v;
     bSideMaster.visible = v;
   };
 
@@ -3146,7 +3518,15 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.position.x = side * (PLATE_W * 0.5 + 2.5) * MM;
       child.rotation.x = 0;
     });
+    safetyStrapGroup.position.set(0, 0, 0);
+    safetyStrapGroup.children.forEach((child) => { child.position.x = 0; });
+    for (const b of safetyStrapBolts) b.rotation.z = 0;
+    eyeBoltBGroup.position.set(0, PLATE_H * 0.5 * MM, -22.7 * MM);
+    eyeBoltBGroup.rotation.set(0, 0, 0);
+    ejGuidePinsGroup.position.set(0, 0, 0);
+    ejGuideBushingsGroup.position.set(0, 0, 0);
     movingPlaten.position.z = -3.514;
+    koRodGroup.position.set(0, 0, 0);
     craneHookGroup.position.set(0, 0, 0);
     blueClamps.forEach((cg, idx) => { cg.position.set(clampSpecs[idx].x, clampSpecs[idx].y, clampSpecs[idx].z); });
     if (resetXray) {
@@ -4138,6 +4518,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ej = stageEase(ejU, 0.46, 0.86);
       const openDist = op * 145 * MM;
       bSideMaster.position.z = -openDist;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 46 * MM * op;
+      });
       movingPlaten.position.z = -3.514 - openDist;
       blueClamps.forEach((cg, idx) => {
         const spC = clampSpecs[idx];
@@ -4148,6 +4532,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       sliderLeftGroup.position.x = -op * 36 * MM;
       const ejMM = ej * 22.0;
       ejectorBoxGroup.position.z = ejMM * MM;
+      koRodGroup.position.z = -openDist + ej * 28.0 * MM; // KO rod visibly drives through CLAMP-B into EJECT-PLT!
       const springLen = SPRING_FREE_LEN - ejMM;
       const springCenterZ = ((-95.6 + ejMM) + (-67.1)) * 0.5;
       blueCoilSprings.forEach((coil) => {
@@ -4803,6 +5188,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         topClampGroup.visible = false;
         locatingRingGroup.visible = false;
         frontBoltsGroup.visible = false;
+        safetyStrapGroup.visible = false;
         moldedCaseGroup.visible = false;
       } else {
         autoPlaySequence = false;
@@ -5048,13 +5434,21 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       hp.group.position.copy(hp.dir).multiplyScalar(-56 * MM * sHornPins);
     }
 
-    // A-side G1/4" cooling plugs unscrew radially outward along X exposing full tapered brass pipe threads!
+    // A-side G1/4" cooling plugs & quick-connect brass nipples unscrew radially outward along X exposing tapered brass pipe threads!
     coolingFittingsGroup.position.z = 40 * MM * sCavPlate;
     coolingFittingsGroup.children.forEach((child) => {
       const side = (child.userData.side as number) ?? (child.position.x >= 0 ? 1 : -1);
       child.position.x = side * (PLATE_W * 0.5 + 2.5 + 54 * sCooling) * MM;
       child.rotation.x = sCooling * Math.PI * 6 * side;
     });
+
+    // Transport safety straps unbolt & slide radially clear of the parting line flanks!
+    safetyStrapGroup.position.z = 0;
+    safetyStrapGroup.children.forEach((child) => {
+      const sDir = (child.userData.side as number) ?? 1;
+      child.position.x = sDir * 52 * MM * sCooling;
+    });
+    for (const b of safetyStrapBolts) b.rotation.z = sCooling * Math.PI * 6;
 
     // S-1 pulls forward (-Z) out of the parting face so the entire CAV-A top face & M10×1.5 tapped lifting hole stay 100% open & unobstructed!
     sliderTopGroup.position.set(0, 16 * MM * sSliders, 40 * MM * sCavPlate - 58 * MM * sSliders);
@@ -5070,9 +5464,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
 
     // --- B-SIDE (Parting Plane -> Rear Tie-Bolts) ---
     bSideMaster.position.z = -56 * MM * sBOpen;
+    eyeBoltBGroup.position.set(0, (PLATE_H * 0.5 + 58 * sEyeBolt) * MM, -22.7 * MM);
+    eyeBoltBGroup.rotation.y = sEyeBolt * Math.PI * 6; // B-side M10 eye-bolt unscrews straight up!
     wearPadsGroup.position.z = 26 * MM * sWearPads;
 
-    // B-side G1/4" cooling plugs unscrew radially outward along X
+    // B-side G1/4" cooling plugs & brass quick-connect nipples unscrew radially outward along X
     coolingFittingsB.children.forEach((child) => {
       const side = (child.userData.side as number) ?? (child.position.x >= 0 ? 1 : -1);
       child.position.x = side * (PLATE_W * 0.5 + 2.5 + 54 * sCooling) * MM;
@@ -5091,8 +5487,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     riserRightGroup.position.set(84 * MM * sRisers, 0, -126 * MM * sRisers);
     riserLeftGroup.position.set(-84 * MM * sRisers, 0, -126 * MM * sRisers);
 
+    // Ejector guide pins slide coaxially between SUPP-P and EJECT-RET
+    ejGuidePinsGroup.position.z = -142 * MM * sSprings;
+
     // Ejector box completely disassembled along coaxial Z axis with zero overlap!
     ejRetainerGroup.position.z = -196 * MM * sEjRet;
+    ejGuideBushingsGroup.position.z = 14 * MM * sEjRet;
     ejPinsOnlyGroup.position.z = -164 * MM * sEjPins;
     returnPinsGroup.position.z = -164 * MM * sReturnPins;
     ejRetainerBoltsGroup.position.z = -158 * MM * sEjBolts;
@@ -5274,6 +5674,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ej = stageEase(u, 0.52, 0.9);
       const openDist = op * 145 * MM;
       bSideMaster.position.z = -openDist;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 46 * MM * op;
+      });
       movingPlaten.position.z = -3.514 - openDist;
       blueClamps.forEach((cg, idx) => {
         const sp = clampSpecs[idx];
@@ -5285,6 +5689,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       // Exact collision-free 22.0 mm working stroke (stops 7.5 mm shy of SUPP-P) + real helical spring compression!
       const ejStrokeMM = ej * 22.0;
       ejectorBoxGroup.position.z = ejStrokeMM * MM;
+      koRodGroup.position.z = -openDist + ej * 28.0 * MM; // KO rod visibly drives through CLAMP-B into EJECT-PLT!
       const springLen = SPRING_FREE_LEN - ejStrokeMM;
       const springCenterZ = ((-95.6 + ejStrokeMM) + (-67.1)) * 0.5;
       blueCoilSprings.forEach((coil) => {
@@ -5352,6 +5757,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     } else if (u < 0.46) {
       const op = stageEase(u, 0.34, 0.44);
       bSideMaster.position.z = -op * 125 * MM;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 44 * MM * op;
+      });
       sliderTopGroup.position.y = op * 32 * MM;
       sliderRightGroup.position.x = op * 32 * MM;
       sliderLeftGroup.position.x = -op * 32 * MM;
@@ -5363,6 +5772,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ej = stageEase(u, 0.46, 0.53);
       const ejMM = ej * 22.0;
       bSideMaster.position.z = -125 * MM;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 44 * MM;
+      });
       sliderTopGroup.position.y = 32 * MM;
       sliderRightGroup.position.x = 32 * MM;
       sliderLeftGroup.position.x = -32 * MM;
@@ -5374,6 +5787,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ret = 1 - stageEase(u, 0.54, 0.60);
       const ejMM = ret * 22.0;
       bSideMaster.position.z = -125 * MM;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 44 * MM;
+      });
       sliderTopGroup.position.y = 32 * MM;
       sliderRightGroup.position.x = 32 * MM;
       sliderLeftGroup.position.x = -32 * MM;
@@ -5384,6 +5801,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     } else if (u < 0.68) {
       const op = 1 - stageEase(u, 0.61, 0.67);
       bSideMaster.position.z = -op * 125 * MM;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 44 * MM * op;
+      });
       sliderTopGroup.position.y = op * 32 * MM;
       sliderRightGroup.position.x = op * 32 * MM;
       sliderLeftGroup.position.x = -op * 32 * MM;
