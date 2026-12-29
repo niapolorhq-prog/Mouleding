@@ -410,7 +410,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const matPipeThreadBrass = new THREE.MeshPhysicalMaterial({ color: '#e6b86a', vertexColors: true, metalness: 0.92, roughness: 0.24, envMapIntensity: 1.5 });
   const matCopperSiphon = new THREE.MeshPhysicalMaterial({ color: '#d97a46', metalness: 0.94, roughness: 0.22, envMapIntensity: 1.45 });
   const matSteelChamfer = new THREE.MeshPhysicalMaterial({ color: '#dce4ef', metalness: 0.96, roughness: 0.16, envMapIntensity: 1.6, side: THREE.DoubleSide });
-  const matTappedBore = new THREE.MeshStandardMaterial({ color: '#8a97a8', vertexColors: true, metalness: 0.78, roughness: 0.38, side: THREE.BackSide });
+  const matTappedBore = new THREE.MeshStandardMaterial({ color: '#c4d0df', vertexColors: true, metalness: 0.72, roughness: 0.34, side: THREE.BackSide });
   const matCoolingGlow = new THREE.MeshStandardMaterial({ color: '#38a3ff', emissive: '#1d8fff', emissiveIntensity: 0.24, roughness: 0.24, transparent: true, opacity: 0.78 });
   const matClearCase = new THREE.MeshPhysicalMaterial({
     color: '#edf5ff',
@@ -1156,13 +1156,36 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   eyeCapMesh.receiveShadow = true;
   cavityPlateGroup.add(eyeCapMesh);
 
-  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + blind-hole floor disc (clears S-1 below Y=117.0!)
+  // Internal female helical M10×1.5 tapped bore sleeve (filetage intérieur) + opaque dark bore backing & bright chamfered mouth collar!
+  const eyeHoleBacking = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.22 * MM, 5.22 * MM, 16.4 * MM, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: '#0d1118', side: THREE.BackSide })
+  );
+  eyeHoleBacking.position.set(0, (PLATE_H * 0.5 - 8.2) * MM, 22.7 * MM);
+  cavityPlateGroup.add(eyeHoleBacking);
+
+  const eyeHoleMouthRing = new THREE.Mesh(
+    new THREE.RingGeometry(5.16 * MM, 7.2 * MM, 32),
+    matSteelChamfer
+  );
+  eyeHoleMouthRing.rotation.x = -Math.PI / 2;
+  eyeHoleMouthRing.position.set(0, (PLATE_H * 0.5 + 0.08) * MM, 22.7 * MM);
+  cavityPlateGroup.add(eyeHoleMouthRing);
+
+  const eyeHoleSpotface = new THREE.Mesh(
+    new THREE.RingGeometry(7.2 * MM, 12.6 * MM, 32),
+    new THREE.MeshStandardMaterial({ color: '#2b3340', metalness: 0.85, roughness: 0.32, side: THREE.DoubleSide })
+  );
+  eyeHoleSpotface.rotation.x = -Math.PI / 2;
+  eyeHoleSpotface.position.set(0, (PLATE_H * 0.5 + 0.05) * MM, 22.7 * MM);
+  cavityPlateGroup.add(eyeHoleSpotface);
+
   addTappedHoleSleeve(cavityPlateGroup, 5.16, 16.0, 0, PLATE_H * 0.5 - 8.0, 22.7, 1.5, {
     axis: 'y',
     chamferMouth: true,
     mouthSide: 1,
   });
-  const eyeHoleBottom = new THREE.Mesh(new THREE.CircleGeometry(5.12 * MM, 28), matCavityDark);
+  const eyeHoleBottom = new THREE.Mesh(new THREE.CircleGeometry(5.20 * MM, 28), matCavityDark);
   eyeHoleBottom.rotation.x = -Math.PI / 2;
   eyeHoleBottom.position.set(0, 118.6 * MM, 22.7 * MM);
   cavityPlateGroup.add(eyeHoleBottom);
@@ -3549,8 +3572,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       en: 'Flanged Guide Bushings (4×)',           ar: 'جلب التوجيه ذات الحافة البرونزية (×4)',     fr: 'Douilles de guidage à collerette (×4)' },
     { group: coolingFittingsGroup,  localMM: [PLATE_W * 0.5 + 50, 92, 28],  camDelta: [3.1, 1.1, 2.4],   fov: 24, spec: 'G1/4" Tapered Brass · NBR',
       en: 'A-Side Threaded Cooling Plugs (4×)',    ar: 'سدادات التبريد المسنّنة A (G1/4" ×4)',      fr: 'Bouchons de refroidissement G1/4" A (×4)' },
-    { group: eyeBoltGroup,          localMM: [0, 12, 0],                     camDelta: [2.8, 1.2, 2.9],   fov: 27, spec: 'DIN 580 · M10×1.5 Threaded',
-      en: 'Forged Lifting Eye-Bolt (M10×1.5)',     ar: 'حلقة الرفع المسنّنة المطروقة (M10×1.5)',   fr: 'Anneau de levage fileté (M10×1,5)' },
+    { group: eyeBoltGroup,          localMM: [0, -14, 0],                    camDelta: [2.8, 2.1, 3.0],   fov: 28, spec: 'DIN 580 · M10×1.5 Threaded',
+      en: 'Forged Lifting Eye-Bolt (M10×1.5)',     ar: 'حلقة الرفع المسنّنة والثقب المُلولَب (M10×1.5)', fr: 'Anneau de levage & taraudage (M10×1,5)' },
     { group: cavityPlateGroup,      localMM: [42, -22, 22],                 camDelta: [4.8, 1.8, 3.6],   fov: 33, spec: 'NAK80 · SPI A-1 Mirror',
       en: 'Mirror-Polished Cavity Plate (CAV-A)',  ar: 'لوح التجويف المصقول (CAV-A)',               fr: 'Plaque empreinte polie miroir (CAV-A)' },
     { group: hornPinUnits[1].group, localMM: [54, -4, 16],                  camDelta: [3.2, 1.3, 2.8],   fov: 28, spec: 'SUJ2 Chrome · 20° Angle',
@@ -4885,8 +4908,8 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     guideBushingsGroup.position.z = 6 * MM * sBushings;
 
     cavityPlateGroup.position.z = 40 * MM * sCavPlate;
-    eyeBoltGroup.position.set(0, (PLATE_H * 0.5 + 96 * sEyeBolt) * MM, 22.7 * MM);
-    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6; // Unscrews FIRST & rises 30+ mm clear above S-1 gib & wedge!
+    eyeBoltGroup.position.set(0, (PLATE_H * 0.5 + 74 * sEyeBolt) * MM, 22.7 * MM);
+    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6; // Unscrews straight up leaving the open M10×1.5 tapped hole fully visible!
     for (const hp of hornPinUnits) {
       // Withdraw along -hp.dir (+Z mounting side) so bronze retaining collars exit cleanly between CAV-A and CLAMP-A!
       hp.group.position.copy(hp.dir).multiplyScalar(-56 * MM * sHornPins);
@@ -4900,11 +4923,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.rotation.x = sCooling * Math.PI * 6 * side;
     });
 
-    // Cam sliders retract coaxially along their CAV-A pockets; S-1 sub-parts separate cleanly below the lifted eye-bolt!
-    sliderTopGroup.position.set(0, 50 * MM * sSliders, 40 * MM * sCavPlate);
+    // S-1 pulls forward (-Z) out of the parting face so the entire CAV-A top face & M10×1.5 tapped lifting hole stay 100% open & unobstructed!
+    sliderTopGroup.position.set(0, 16 * MM * sSliders, 40 * MM * sCavPlate - 58 * MM * sSliders);
     topSliderGibGroup.position.y = 18 * MM * sSlGib;
-    topSliderWedgeGroup.position.z = 36 * MM * sSlWedge;
-    topSliderBoltsGroup.position.z = 54 * MM * sSlBolts;
+    topSliderWedgeGroup.position.z = 26 * MM * sSlWedge;
+    topSliderBoltsGroup.position.z = 20 * MM * sSlBolts;
     for (const b of topSliderBoltMeshes) b.rotation.z = sSlBolts * Math.PI * 6;
     sliderRightGroup.position.set(68 * MM * sSliders, 0, 40 * MM * sCavPlate);
     sliderLeftGroup.position.set(-68 * MM * sSliders, 0, 40 * MM * sCavPlate);
