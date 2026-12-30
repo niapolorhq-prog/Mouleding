@@ -1592,13 +1592,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     hb.castShadow = true;
     cavityPlateGroup.add(hb);
   };
-  addHeelBlock(66, 12, 14, 0, 123, 8);     // Top slider S-1 heel block (clears M10 eye-bolt bore at Z=22.7!)
+  addHeelBlock(66, 10, 14, 0, 129, 8);     // Top slider S-1 heel block (7 mm radial stroke clearance inside PLATE_H/2=135!)
   addHeelBlock(8, 38, 24, -36, 100, 13);   // Top slider left guide rail (gib)
   addHeelBlock(8, 38, 24, 36, 100, 13);    // Top slider right guide rail (gib)
-  addHeelBlock(12, 100, 22, 72, -4, 12);   // Right slider heel block
+  addHeelBlock(10, 100, 22, 79, -4, 12);   // Right slider heel block (8 mm radial stroke clearance inside PLATE_W/2=96!)
   addHeelBlock(24, 8, 20, 56, 48, 11);     // Right slider upper guide rail
   addHeelBlock(24, 8, 20, 56, -56, 11);    // Right slider lower guide rail
-  addHeelBlock(12, 80, 22, -68, 12, 12);   // Left slider heel block
+  addHeelBlock(10, 80, 22, -75, 12, 12);   // Left slider heel block (8 mm radial stroke clearance inside -PLATE_W/2=-96!)
   addHeelBlock(20, 8, 20, -54, 54, 11);    // Left slider upper guide rail
   addHeelBlock(20, 8, 20, -54, -30, 11);   // Left slider lower guide rail
 
@@ -4495,10 +4495,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.position.x = side * (PLATE_W * 0.5 + 2.5) * MM;
       child.rotation.x = 0;
     });
+    safetyStrapGroup.visible = true;
     safetyStrapGroup.position.set(0, 0, 0);
     safetyStrapGroup.children.forEach((child) => { child.position.x = 0; });
     for (const b of safetyStrapBolts) b.rotation.z = 0;
     connectorBoxGroup.position.set(-66 * MM, PLATE_H * 0.5 * MM, 22.7 * MM);
+    topLatchGroup.visible = true;
     topLatchGroup.position.set(62 * MM, PLATE_H * 0.5 * MM, 22.7 * MM);
     topLatchArmPivot.rotation.set(0, 0, 0);
     liftersGroup.position.set(0, 0, 0);
@@ -5499,7 +5501,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         child.position.x = sDir * unlatch * 44 * MM;
       });
       topLatchGroup.visible = unlatch < 0.99;
-      topLatchArmPivot.rotation.x = -unlatch * 0.95;
+      topLatchArmPivot.rotation.x = unlatch * 0.95; // Positive Rx swings -Z latch bar UPWARD cleanly off catch pin!
       const openZ = stageEase(u, 0.08, 0.28);
       const bookOpen = stageEase(u, 0.22, 0.50);
       aSideMaster.position.set(bookOpen * 3.4, 0, -bookOpen * 0.2);
@@ -5511,12 +5513,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       );
       const slideU = THREE.MathUtils.clamp((u - 0.50) / 0.50, 0, 1);
       const slideWave = Math.sin(slideU * Math.PI);
-      // Actuate all 3 cam sliders gently toward the viewer (local -Z on CAV-A faces +Z after 180° flip!)
-      sliderTopGroup.position.set(0, 0, -slideWave * 18 * MM);
-      sliderRightGroup.position.set(0, 0, -slideWave * 18 * MM);
-      sliderLeftGroup.position.set(0, 0, -slideWave * 18 * MM);
+      // Actuate all 3 cam sliders strictly radially along their guide gib rails (flush inside CAV-A at Z=0!)
+      sliderTopGroup.position.set(0, slideWave * 6.5 * MM, 0);
+      sliderRightGroup.position.set(slideWave * 7.5 * MM, 0, 0);
+      sliderLeftGroup.position.set(-slideWave * 7.5 * MM, 0, 0);
       processMode = 'ejection';
-      processStrokeMM = slideWave * 18;
+      processStrokeMM = slideWave * 7.5;
       processPct = u;
       processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       injectionStatus = textLang === 'ar' ? 'فحص نصفي القالب (les deux empreintes)' : textLang === 'fr' ? 'Inspection des deux empreintes' : 'Dual Cavity & Core Inspection';
@@ -5538,7 +5540,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         child.position.x = sDir * (1 - lockStrap) * 28 * MM;
       });
       topLatchGroup.visible = lockStrap > 0.01;
-      topLatchArmPivot.rotation.x = -(1 - lockStrap) * 0.9;
+      topLatchArmPivot.rotation.x = (1 - lockStrap) * 0.9;
       processMode = 'ejection';
       processStrokeMM = (1 - closeZ) * 145;
       processPct = u;
@@ -5590,6 +5592,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const t0 = isReel ? 28.5 : 127.5;
       const dur = isReel ? 8.0 : 14.0;
       const injU = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
+      safetyStrapGroup.visible = false; // Transport safety straps are removed once clamped inside the press!
       craneHookGroup.position.set(0, 2.4, -0.44);
       const injInfo = applyInjectionPhase(injU, true, s);
       processMode = 'injection';
@@ -5627,24 +5630,21 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ej = stageEase(ejU, 0.46, 0.86);
       const openDist = op * 145 * MM;
       bSideMaster.position.z = -openDist;
-      safetyStrapGroup.children.forEach((child) => {
-        const sDir = (child.userData.side as number) ?? 1;
-        child.position.x = sDir * 46 * MM * op;
-      });
-      topLatchArmPivot.rotation.x = -op * 0.95; // Brass top latch swings open cleanly before parting!
+      safetyStrapGroup.visible = false; // Transport safety straps stay removed during press cycling
+      topLatchArmPivot.rotation.x = op * 0.95; // Positive Rx swings -Z brass latch bar UPWARD cleanly off catch pin!
       movingPlaten.position.z = -3.514 - openDist;
       blueClamps.forEach((cg, idx) => {
         const spC = clampSpecs[idx];
         cg.position.set(spC.x, spC.y, spC.sideZ === -1 ? spC.z - openDist : spC.z);
       });
-      sliderTopGroup.position.set(0, 0, -op * 32 * MM);
-      sliderRightGroup.position.set(0, 0, -op * 32 * MM);
-      sliderLeftGroup.position.set(0, 0, -op * 32 * MM);
+      // Retract all 3 cam sliders strictly radially along their guide gib rails (flush inside CAV-A at Z=0!)
+      sliderTopGroup.position.set(0, op * 6.5 * MM, 0);
+      sliderRightGroup.position.set(op * 7.5 * MM, 0, 0);
+      sliderLeftGroup.position.set(-op * 7.5 * MM, 0, 0);
       const ejMM = ej * 22.0;
       ejectorBoxGroup.position.z = ejMM * MM;
       setLifterStroke(ejMM); // 8° diagonal undercut release!
-      const cutAmt = stageEase(ejU, 0.44, 0.55) * (1 - stageEase(ejU, 0.82, 0.94));
-      setPromoCutawayProgress(cutAmt); // Smooth gliding laser cross-section exposing the yellow 8° lifter rod & bronze shoe!
+      setPromoCutawayProgress(0); // Keep mold, press & phone case 100% solid & intact while opening!
       koRodGroup.position.z = -openDist + ej * 28.0 * MM; // KO rod visibly drives through CLAMP-B into EJECT-PLT!
       const springLen = SPRING_FREE_LEN - ejMM;
       const springCenterZ = ((-95.6 + ejMM) + (-67.1)) * 0.5;
@@ -5686,18 +5686,15 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       craneHookGroup.position.set(0, 2.4, -0.44);
       bSideMaster.position.z = -openDist;
       movingPlaten.position.z = -3.514 - openDist;
-      safetyStrapGroup.children.forEach((child) => {
-        const sDir = (child.userData.side as number) ?? 1;
-        child.position.x = sDir * 46 * MM;
-      });
-      topLatchArmPivot.rotation.x = -0.95;
+      safetyStrapGroup.visible = false;
+      topLatchArmPivot.rotation.x = 0.95;
       blueClamps.forEach((cg, idx) => {
         const spC = clampSpecs[idx];
         cg.position.set(spC.x, spC.y, spC.sideZ === -1 ? spC.z - openDist : spC.z);
       });
-      sliderTopGroup.position.set(0, 0, -32 * MM);
-      sliderRightGroup.position.set(0, 0, -32 * MM);
-      sliderLeftGroup.position.set(0, 0, -32 * MM);
+      sliderTopGroup.position.set(0, 6.5 * MM, 0);
+      sliderRightGroup.position.set(7.5 * MM, 0, 0);
+      sliderLeftGroup.position.set(-7.5 * MM, 0, 0);
       ejectorBoxGroup.position.z = 22.0 * MM;
       setLifterStroke(22.0);
       koRodGroup.position.z = -openDist + 28.0 * MM;
@@ -6616,7 +6613,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     for (const b of safetyStrapBolts) b.rotation.z = sCooling * Math.PI * 6;
     connectorBoxGroup.position.set(-66 * MM, (PLATE_H * 0.5 + 52 * sEyeBolt) * MM, 22.7 * MM);
     topLatchGroup.position.set(62 * MM, (PLATE_H * 0.5 + 48 * sEyeBolt) * MM, 22.7 * MM + 44 * MM * sCavPlate);
-    topLatchArmPivot.rotation.x = -sEyeBolt * 0.85;
+    topLatchArmPivot.rotation.x = sEyeBolt * 0.85;
 
     // Sliders pull straight forward (-Z) CLEAR of CAV-A pockets FIRST, then fan symmetrically outward!
     sliderTopGroup.position.set(0, 22 * MM * sSlideXY, (44 * sCavPlate - 58 * sSlideZ) * MM);
@@ -6865,19 +6862,16 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const ej = stageEase(u, 0.52, 0.9);
       const openDist = op * 145 * MM;
       bSideMaster.position.z = -openDist;
-      safetyStrapGroup.children.forEach((child) => {
-        const sDir = (child.userData.side as number) ?? 1;
-        child.position.x = sDir * 46 * MM * op;
-      });
-      topLatchArmPivot.rotation.x = -op * 0.95;
+      safetyStrapGroup.visible = false;
+      topLatchArmPivot.rotation.x = op * 0.95;
       movingPlaten.position.z = -3.514 - openDist;
       blueClamps.forEach((cg, idx) => {
         const sp = clampSpecs[idx];
         cg.position.set(sp.x, sp.y, sp.sideZ === -1 ? sp.z - openDist : sp.z);
       });
-      sliderTopGroup.position.set(0, 0, -op * 32 * MM);
-      sliderRightGroup.position.set(0, 0, -op * 32 * MM);
-      sliderLeftGroup.position.set(0, 0, -op * 32 * MM);
+      sliderTopGroup.position.set(0, op * 6.5 * MM, 0);
+      sliderRightGroup.position.set(op * 7.5 * MM, 0, 0);
+      sliderLeftGroup.position.set(-op * 7.5 * MM, 0, 0);
       // Exact collision-free 22.0 mm working stroke (stops 7.5 mm shy of SUPP-P) + real helical spring compression!
       const ejStrokeMM = ej * 22.0;
       ejectorBoxGroup.position.z = ejStrokeMM * MM;
