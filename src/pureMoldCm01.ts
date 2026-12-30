@@ -1227,6 +1227,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const coolingFittingsGroup = new THREE.Group(); // A-side plugs/nipples (stay aligned with CAV-A)
   const coolingFittingsB = new THREE.Group();     // B-side plugs/nipples (parented to bSideMaster / CORE-B!)
   const moldedCaseGroup = new THREE.Group();
+  const aSideMaster = new THREE.Group();
   const bSideMaster = new THREE.Group();
   const corePlateGroup = new THREE.Group();
   corePlateGroup.add(eyeBoltBGroup);
@@ -1267,11 +1268,12 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const rearWashersGroup = new THREE.Group();
   rearBoltsGroup.add(rearBoltOnlyGroup, rearWashersGroup);
 
-  moldRoot.add(
+  aSideMaster.add(
     frontBoltsGroup, topClampGroup, locatingRingGroup, cavityPlateGroup,
     guideBushingsGroup, sliderTopGroup, sliderRightGroup, sliderLeftGroup,
-    coolingFittingsGroup, safetyStrapGroup, topLatchGroup, moldedCaseGroup, bSideMaster
+    coolingFittingsGroup, safetyStrapGroup, topLatchGroup
   );
+  moldRoot.add(aSideMaster, moldedCaseGroup, bSideMaster);
   bSideMaster.add(
     corePlateGroup, coolingFittingsB, guidePillarsGroup, wearPadsGroup,
     yellowSpringsGroup, supportPlateGroup, risersGroup, ejGuidePinsGroup,
@@ -1710,21 +1712,25 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     cavityPlateGroup.add(cavWallLiner);
   }
 
-  // Real Cavity Floor split into stepped Camera Island Pocket (Z = 11.2..13.2) + Solid Backing Floor (Z = 13.2..44.0)!
-  const CAM_Y = 52.0;
-  const CAM_HW = 29.2;
-  const CAM_HH = 17.6;
-  const CAM_R = 6.2;
+  // Authentic Upper-Left Pro Smartphone Camera Island (consistent across CAV-A pocket, CORE-B boss & clear case!)
+  const CAM_X = -14.5;
+  const CAM_Y = 53.0;
+  const CAM_HW = 19.6;
+  const CAM_HH = 20.4;
+  const CAM_R = 7.8;
+  const CAM_IN_HW = CAM_HW - 2.2;
+  const CAM_IN_HH = CAM_HH - 2.2;
+  const CAM_IN_R = CAM_R - 2.0;
   const LENS_CORES: [number, number, number][] = [
-    [-15.5, 57.5, 6.2],
-    [-15.5, 46.5, 6.2],
-    [ -1.0, 52.0, 6.2],
+    [-23.2, 62.0, 5.5],
+    [-23.2, 44.0, 5.5],
+    [ -6.8, 53.0, 5.5],
   ];
-  const FLASH_POS: [number, number, number] = [15.5, 57.5, 3.4];
-  const LIDAR_POS: [number, number, number] = [15.5, 46.5, 3.0];
+  const FLASH_POS: [number, number, number] = [-6.8, 65.5, 2.7];
+  const LIDAR_POS: [number, number, number] = [-6.8, 40.5, 2.5];
 
   const cavFloorFrontShape = createRoundedRectShape((CASE_HW + 2) * MM, (CASE_HH + 2) * MM, CASE_R * MM);
-  cavFloorFrontShape.holes.push(createRoundedRectPath(0, CAM_Y * MM, CAM_HW * MM, CAM_HH * MM, CAM_R * MM));
+  cavFloorFrontShape.holes.push(createRoundedRectPath(CAM_X * MM, CAM_Y * MM, CAM_HW * MM, CAM_HH * MM, CAM_R * MM));
   const cavFloorFront = new THREE.Mesh(
     new THREE.ExtrudeGeometry(cavFloorFrontShape, { depth: 2.0 * MM, bevelEnabled: false }),
     matMirrorCavity
@@ -1740,13 +1746,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     new THREE.ExtrudeGeometry(createRoundedRectShape((CAM_HW - 0.1) * MM, (CAM_HH - 0.1) * MM, (CAM_R - 0.1) * MM), { depth: 0.45 * MM, bevelEnabled: false }),
     matBushingDark
   );
-  camPocketPlate.position.set(0, CAM_Y * MM, (CASE_DEPTH + 1.65) * MM);
+  camPocketPlate.position.set(CAM_X * MM, CAM_Y * MM, (CASE_DEPTH + 1.65) * MM);
   cavityPlateGroup.add(cavFloorFront, cavFloor, camPocketPlate);
   for (const [lx, ly, lr] of [...LENS_CORES, FLASH_POS, LIDAR_POS]) {
-    const kissRing = new THREE.Mesh(new THREE.RingGeometry((lr - 0.6) * MM, (lr + 1.3) * MM, 28), matSteelChamfer);
+    const kissRing = new THREE.Mesh(new THREE.RingGeometry((lr - 0.55) * MM, (lr + 1.2) * MM, 28), matSteelChamfer);
     kissRing.rotation.y = Math.PI;
     kissRing.position.set(lx * MM, ly * MM, (CASE_DEPTH + 1.60) * MM);
-    const kissPad = new THREE.Mesh(new THREE.CircleGeometry((lr - 0.6) * MM, 24), matMirrorCavity);
+    const kissPad = new THREE.Mesh(new THREE.CircleGeometry((lr - 0.55) * MM, 24), matMirrorCavity);
     kissPad.rotation.y = Math.PI;
     kissPad.position.set(lx * MM, ly * MM, (CASE_DEPTH + 1.58) * MM);
     cavityPlateGroup.add(kissRing, kissPad);
@@ -1781,13 +1787,13 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   const cavSideSlug = new THREE.Mesh(new THREE.CylinderGeometry(3.2 * MM, 3.2 * MM, 1.2 * MM, 18), matCavityDark);
   cavSideSlug.rotation.x = Math.PI / 2;
   cavSideSlug.position.set(-49.2 * MM, -44 * MM, 0.5 * MM);
-  // End-of-fill precision micro Air-Vent Channels at Camera Island pocket (prevents burn marks / air traps!)
+  // End-of-fill precision micro Air-Vent Channels tightly positioned around the upper-left Camera Island pocket
   const matCamVent = new THREE.MeshStandardMaterial({ color: '#1a202c', metalness: 0.72, roughness: 0.45 });
   for (const [vx, vy, vw, vh] of [
-    [-16, CAM_Y + CAM_HH + 4.2, 2.2, 8.2],
-    [ 16, CAM_Y + CAM_HH + 4.2, 2.2, 8.2],
-    [-(CAM_HW + 3.6), CAM_Y + 4, 7.0, 2.2],
-    [ (CAM_HW + 3.6), CAM_Y + 4, 7.0, 2.2],
+    [CAM_X - 9, CAM_Y + CAM_HH + 2.8, 2.0, 5.2],
+    [CAM_X + 9, CAM_Y + CAM_HH + 2.8, 2.0, 5.2],
+    [CAM_X - CAM_HW - 2.2, CAM_Y + 4, 4.0, 2.0],
+    [CAM_X + CAM_HW + 2.8, CAM_Y + 4, 5.2, 2.0],
   ] as [number, number, number, number][]) {
     const cv = new THREE.Mesh(new THREE.BoxGeometry(vw * MM, vh * MM, 0.14 * MM), matCamVent);
     cv.position.set(vx * MM, vy * MM, (CASE_DEPTH + 0.08) * MM);
@@ -2788,23 +2794,23 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     corePlateGroup.add(sBridge);
   }
 
-  // Exact-matched Camera Island Shut-off Core Boss (Z = 9.40..11.20 mm) + 5 stepped Chrome Optical Kiss-off Pins (Z = 10.90..12.80 mm)!
+  // Exact-matched Upper-Left Camera Island Shut-off Core Boss (Z = 9.40..11.20 mm) + 5 stepped Chrome Optical Kiss-off Pins!
   const camBoss = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(createRoundedRectShape(26.6 * MM, 15.0 * MM, 5.0 * MM), { depth: 1.20 * MM, bevelEnabled: true, bevelThickness: 0.30 * MM, bevelSize: 0.25 * MM, bevelSegments: 2 }),
+    new THREE.ExtrudeGeometry(createRoundedRectShape((CAM_IN_HW - 0.15) * MM, (CAM_IN_HH - 0.15) * MM, (CAM_IN_R - 0.15) * MM), { depth: 1.20 * MM, bevelEnabled: true, bevelThickness: 0.30 * MM, bevelSize: 0.25 * MM, bevelSegments: 2 }),
     matSliderSteel
   );
-  camBoss.position.set(0, CAM_Y * MM, (maleCoreDepth + 0.30) * MM); // spans exact Z = 9.40..11.20 mm!
+  camBoss.position.set(CAM_X * MM, CAM_Y * MM, (maleCoreDepth + 0.30) * MM); // spans exact Z = 9.40..11.20 mm!
   // Bright 10° lead-in Shut-off Taper collar encircling camBoss base for galling-free mold closing
-  const camTaperShape = createRoundedRectShape(27.2 * MM, 15.6 * MM, 5.4 * MM);
-  camTaperShape.holes.push(createRoundedRectPath(0, 0, 26.2 * MM, 14.6 * MM, 4.8 * MM));
+  const camTaperShape = createRoundedRectShape((CAM_IN_HW + 0.45) * MM, (CAM_IN_HH + 0.45) * MM, (CAM_IN_R + 0.25) * MM);
+  camTaperShape.holes.push(createRoundedRectPath(0, 0, (CAM_IN_HW - 0.55) * MM, (CAM_IN_HH - 0.55) * MM, (CAM_IN_R - 0.35) * MM));
   const camTaperCollar = new THREE.Mesh(
     new THREE.ExtrudeGeometry(camTaperShape, { depth: 0.65 * MM, bevelEnabled: true, bevelThickness: 0.14 * MM, bevelSize: 0.14 * MM, bevelSegments: 1 }),
     matSteelChamfer
   );
-  camTaperCollar.position.set(0, CAM_Y * MM, (maleCoreDepth + 0.14) * MM);
+  camTaperCollar.position.set(CAM_X * MM, CAM_Y * MM, (maleCoreDepth + 0.14) * MM);
   corePlateGroup.add(camBoss, camTaperCollar);
   for (const [lx, ly, lr] of [...LENS_CORES, FLASH_POS, LIDAR_POS]) {
-    const lb = new THREE.Mesh(new THREE.CylinderGeometry((lr - 0.5) * MM, lr * MM, 1.9 * MM, 24), matChromePin);
+    const lb = new THREE.Mesh(new THREE.CylinderGeometry((lr - 0.45) * MM, lr * MM, 1.9 * MM, 24), matChromePin);
     lb.rotation.x = Math.PI / 2;
     lb.position.set(lx * MM, ly * MM, (CASE_DEPTH + 0.65) * MM); // kisses cleanly inside CAV-A camPocketPlate (12.85 mm)!
     corePlateGroup.add(lb);
@@ -3351,20 +3357,22 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // =========================================================================
   // 7. CRYSTAL-CLEAR MOLDED PHONE CASE (Ref frames 00:07–00:12!)
   // =========================================================================
-  // Unified 1.5° Drafted outer rim matching CAV-A cavWallLiner (39.0×81.0 at Z=0 -> 38.73×80.73 at Z=10.2 mm!)
+  // Unified 1.5° Drafted outer rim sized INCLUDING bevels (exact 39.0×81.0 at Z=0 -> 38.74×80.74 at Z=10.0 mm, ZERO overhang!)
   const draftRimInset = 10.0 * Math.tan(THREE.MathUtils.degToRad(1.5));
-  const caseOuter = createRoundedRectShape((CASE_HW - draftRimInset * 0.5) * MM, (CASE_HH - draftRimInset * 0.5) * MM, (CASE_R - draftRimInset * 0.5) * MM);
-  caseOuter.holes.push(createRoundedRectPath(0, 0, (CASE_HW - CASE_WALL - draftRimInset * 0.5) * MM, (CASE_HH - CASE_WALL - draftRimInset * 0.5) * MM, (CASE_R - 1.5 - draftRimInset * 0.5) * MM));
+  const rimBevel = 0.40;
+  const caseOuter = createRoundedRectShape((CASE_HW - rimBevel - draftRimInset * 0.5) * MM, (CASE_HH - rimBevel - draftRimInset * 0.5) * MM, (CASE_R - rimBevel - draftRimInset * 0.5) * MM);
+  caseOuter.holes.push(createRoundedRectPath(0, 0, (CASE_HW - CASE_WALL + rimBevel - draftRimInset * 0.5) * MM, (CASE_HH - CASE_WALL + rimBevel - draftRimInset * 0.5) * MM, (CASE_R - 1.5 + rimBevel - draftRimInset * 0.5) * MM));
   const caseRim = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(caseOuter, { depth: (CASE_DEPTH - 1.6) * MM, bevelEnabled: true, bevelThickness: 0.65 * MM, bevelSize: 0.45 * MM, bevelSegments: 3 }),
+    new THREE.ExtrudeGeometry(caseOuter, { depth: (CASE_DEPTH - 2.2) * MM, bevelEnabled: true, bevelThickness: 0.50 * MM, bevelSize: rimBevel * MM, bevelSegments: 3 }),
     matClearCase
   );
+  caseRim.position.z = 0.50 * MM; // spans exact Z = 0.00..10.00 mm!
   moldedCaseGroup.add(caseRim);
   caseMeshes.push(caseRim);
 
-  // Clear/Green rear plate matching 1.5° drafted cavity floor (Z = 9.40..11.20 mm exact!)
-  const caseBackShape = createRoundedRectShape((CASE_HW - draftRimInset) * MM, (CASE_HH - draftRimInset) * MM, (CASE_R - draftRimInset) * MM);
-  caseBackShape.holes.push(createRoundedRectPath(0, CAM_Y * MM, 26.8 * MM, 15.2 * MM, 5.2 * MM));
+  // Clear rear plate matching 1.5° drafted cavity floor (Z = 9.40..11.20 mm exact!) with exact upper-left camera aperture
+  const caseBackShape = createRoundedRectShape((CASE_HW - draftRimInset - 0.25) * MM, (CASE_HH - draftRimInset - 0.25) * MM, (CASE_R - draftRimInset - 0.25) * MM);
+  caseBackShape.holes.push(createRoundedRectPath(CAM_X * MM, CAM_Y * MM, (CAM_IN_HW + 0.25) * MM, (CAM_IN_HH + 0.25) * MM, (CAM_IN_R + 0.25) * MM));
   const caseBack = new THREE.Mesh(
     new THREE.ExtrudeGeometry(caseBackShape, { depth: 1.20 * MM, bevelEnabled: true, bevelThickness: 0.30 * MM, bevelSize: 0.25 * MM, bevelSegments: 2 }),
     matClearCase
@@ -3373,41 +3381,59 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   moldedCaseGroup.add(caseBack);
   caseMeshes.push(caseBack);
 
-  // Molded protective optical camera bridge plate with exact triple-lens + flash + LiDAR cutouts matching CORE-B pins!
-  const caseCamBridgeShape = createRoundedRectShape(27.0 * MM, 15.4 * MM, 5.2 * MM);
+  // Molded optical camera bridge plate seated cleanly inside the hole (ZERO Z-fighting!) + crisp triple-lens bezel rings
+  const caseCamBridgeShape = createRoundedRectShape((CAM_IN_HW - 0.04) * MM, (CAM_IN_HH - 0.04) * MM, (CAM_IN_R - 0.04) * MM);
   for (const [lx, ly, lr] of [...LENS_CORES, FLASH_POS, LIDAR_POS]) {
-    caseCamBridgeShape.holes.push(createCirclePath(lx * MM, (ly - CAM_Y) * MM, lr * MM, 24));
+    caseCamBridgeShape.holes.push(createCirclePath((lx - CAM_X) * MM, (ly - CAM_Y) * MM, lr * MM, 28));
   }
   const caseCamBridge = new THREE.Mesh(
     new THREE.ExtrudeGeometry(caseCamBridgeShape, { depth: 1.60 * MM, bevelEnabled: false }),
     matClearCase
   );
-  caseCamBridge.position.set(0, CAM_Y * MM, 9.60 * MM);
+  caseCamBridge.position.set(CAM_X * MM, CAM_Y * MM, 9.55 * MM);
   moldedCaseGroup.add(caseCamBridge);
   caseMeshes.push(caseCamBridge);
+  for (const [lx, ly, lr] of LENS_CORES) {
+    const lensLipShape = new THREE.Shape();
+    lensLipShape.absarc(0, 0, (lr + 1.05) * MM, 0, Math.PI * 2, false);
+    lensLipShape.holes.push(createCirclePath(0, 0, lr * MM, 28));
+    const lensLip = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(lensLipShape, { depth: 0.55 * MM, bevelEnabled: true, bevelThickness: 0.14 * MM, bevelSize: 0.14 * MM, bevelSegments: 2 }),
+      matClearCase
+    );
+    lensLip.position.set(lx * MM, ly * MM, 11.15 * MM);
+    moldedCaseGroup.add(lensLip);
+    caseMeshes.push(lensLip);
+  }
 
-  const camLipShape = createRoundedRectShape(CAM_HW * MM, CAM_HH * MM, CAM_R * MM);
-  camLipShape.holes.push(createRoundedRectPath(0, 0, 26.6 * MM, 15.0 * MM, 5.0 * MM));
+  // Raised protective rounded-square camera island bezel nested cleanly inside CAV-A camera pocket (Z = 11.04..12.96 mm)
+  const camLipShape = createRoundedRectShape((CAM_HW - 0.18) * MM, (CAM_HH - 0.18) * MM, (CAM_R - 0.18) * MM);
+  camLipShape.holes.push(createRoundedRectPath(0, 0, (CAM_IN_HW + 0.18) * MM, (CAM_IN_HH + 0.18) * MM, (CAM_IN_R + 0.18) * MM));
   const camLip = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(camLipShape, { depth: 1.80 * MM, bevelEnabled: true, bevelThickness: 0.20 * MM, bevelSize: 0.18 * MM, bevelSegments: 2 }),
+    new THREE.ExtrudeGeometry(camLipShape, { depth: 1.60 * MM, bevelEnabled: true, bevelThickness: 0.16 * MM, bevelSize: 0.18 * MM, bevelSegments: 2 }),
     matClearCase
   );
-  camLip.position.set(0, CAM_Y * MM, 11.20 * MM); // nests flush into CAV-A camera pocket Z = 11.2..13.2 mm!
+  camLip.position.set(CAM_X * MM, CAM_Y * MM, 11.20 * MM);
   moldedCaseGroup.add(camLip);
   caseMeshes.push(camLip);
 
   // Tactile side button bumps (left volume/action, right power) fused cleanly into 1.5° drafted caseRim wall at Z=5.0 mm
-  for (const [bx, by, bh] of [[-CASE_HW - 0.35, 36, 10], [-CASE_HW - 0.35, 18, 12], [-CASE_HW - 0.35, 2, 12], [CASE_HW + 0.35, 18, 18]]) {
-    const btn = new THREE.Mesh(new THREE.BoxGeometry(1.4 * MM, bh * MM, 3.2 * MM), matClearCase);
+  for (const [bx, by, bh] of [[-CASE_HW - 0.25, 36, 10], [-CASE_HW - 0.25, 18, 12], [-CASE_HW - 0.25, 2, 12], [CASE_HW + 0.25, 18, 18]]) {
+    const btn = new THREE.Mesh(new THREE.BoxGeometry(1.2 * MM, bh * MM, 3.0 * MM), matClearCase);
     btn.position.set(bx * MM, by * MM, 5.0 * MM);
     moldedCaseGroup.add(btn);
     caseMeshes.push(btn);
   }
-  // Bottom USB-C charging port & dual speaker cutout impressions matching CAV-A port pockets
-  for (const [ux, uw] of [[0, 10.2], [-18, 8.6], [18, 8.6]] as [number, number][]) {
-    const portCut = new THREE.Mesh(new THREE.BoxGeometry(uw * MM, 1.9 * MM, 3.3 * MM), matCavityDark);
-    portCut.position.set(ux * MM, -(CASE_HH - 0.45) * MM, 5.0 * MM);
-    moldedCaseGroup.add(portCut);
+  // Bottom USB-C pill & dual speaker chamfered cutout frames (replaces opaque black boxes with clean molded rims!)
+  const matPortRim = new THREE.MeshPhysicalMaterial({ color: '#94a3b8', transparent: true, opacity: 0.34, metalness: 0.2, roughness: 0.22 });
+  for (const [ux, uw] of [[0, 10.6], [-18, 8.8], [18, 8.8]] as [number, number][]) {
+    const portPillShape = createRoundedRectShape((uw * 0.5 + 0.7) * MM, 2.2 * MM, 1.3 * MM);
+    portPillShape.holes.push(createRoundedRectPath(0, 0, (uw * 0.5) * MM, 1.45 * MM, 0.9 * MM));
+    const portFrame = new THREE.Mesh(new THREE.ExtrudeGeometry(portPillShape, { depth: 2.0 * MM, bevelEnabled: false }), matPortRim);
+    portFrame.rotation.x = Math.PI / 2;
+    portFrame.position.set(ux * MM, -(CASE_HH - 1.9) * MM, 4.0 * MM);
+    moldedCaseGroup.add(portFrame);
+    caseMeshes.push(portFrame);
   }
   // Connected trapezoidal fan-gate tab & cold-runner stub flush at the parting line (Z = 0.0..1.4 mm -> ZERO vertical gap!)
   const gateShape = new THREE.Shape();
@@ -4427,7 +4453,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     moldedCaseGroup.position.set(0, 0, 0);
     moldedCaseGroup.rotation.set(0, 0, 0);
     moldedCaseGroup.visible = true;
+    aSideMaster.position.set(0, 0, 0);
+    aSideMaster.rotation.set(0, 0, 0);
     bSideMaster.position.set(0, 0, 0);
+    bSideMaster.rotation.set(0, 0, 0);
     guidePillarsGroup.position.set(0, 0, 0);
     wearPadsGroup.position.set(0, 0, 0);
     yellowSpringsGroup.position.set(0, 0, 0);
@@ -5047,7 +5076,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       en: 'Articulated Brass Top Latch Arm',       ar: 'ذراع القفل النحاسي العلوي المفصلي',         fr: 'Bras de verrouillage en laiton' },
     { group: safetyStrapGroup,      localMM: [PLATE_W * 0.5 + 4, 52, 0],    camDelta: [3.4, 1.3, 2.6],   fov: 27, spec: 'Painted Steel · 2× M8 SHCS',
       en: 'Transport Safety Straps (2×)',          ar: 'شريطا أمان النقل الجانبيان (×2)',           fr: 'Barres de sécurité de transport (×2)' },
-    { group: cavityPlateGroup,      localMM: [42, -22, 22],                 camDelta: [4.8, 1.8, 3.6],   fov: 33, spec: 'NAK80 · SPI A-1 Mirror',
+    { group: cavityPlateGroup,      localMM: [-10, 28, 11],                 camDelta: [3.6, 1.1, -2.6],  fov: 30, spec: 'NAK80 · SPI A-1 Mirror',
       en: 'Mirror-Polished Cavity Plate (CAV-A)',  ar: 'لوح التجويف المصقول (CAV-A)',               fr: 'Plaque empreinte polie miroir (CAV-A)' },
     { group: hornPinUnits[1].group, localMM: [54, -4, 16],                  camDelta: [3.2, 1.3, 2.8],   fov: 28, spec: 'SUJ2 Chrome · 20° Angle',
       en: 'Angled Cam Horn Pins (3×)',             ar: 'أعمدة الكامة المائلة بزاوية 20° (×3)',      fr: 'Doigts de démoulage inclinés 20° (×3)' },
@@ -5458,7 +5487,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const t0 = isReel ? 3.0 : 4.5;
       const dur = isReel ? 2.0 : 7.0;
       const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
-      // Seamless physical unlatch -> unclamp straps -> pull B-side straight off pillars -> glide beside A-side -> test sliders!
+      // Unlatch straps -> pull B-side straight off pillars -> OPEN LIKE A BOOK: rotate A-side 180° so BOTH empreintes face +Z camera!
       const unlatch = stageEase(u, 0.0, 0.14);
       safetyStrapGroup.visible = unlatch < 0.99;
       safetyStrapGroup.children.forEach((child) => {
@@ -5468,14 +5497,17 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       topLatchGroup.visible = unlatch < 0.99;
       topLatchArmPivot.rotation.x = -unlatch * 0.95;
       const openZ = stageEase(u, 0.08, 0.28);
-      const slideOutX = stageEase(u, 0.24, 0.44);
+      const bookOpen = stageEase(u, 0.22, 0.50);
+      aSideMaster.position.set(bookOpen * 3.4, 0, -bookOpen * 0.2);
+      aSideMaster.rotation.y = bookOpen * Math.PI; // Rotates CAV-A female cavity straight toward the camera!
       bSideMaster.position.set(
-        -slideOutX * 5.8,
+        -bookOpen * 3.4,
         0,
-        -openZ * 145 * MM - slideOutX * (0.4 - 145 * MM)
+        -openZ * 145 * MM - bookOpen * (0.2 - 145 * MM)
       );
-      const slideU = THREE.MathUtils.clamp((u - 0.44) / 0.56, 0, 1);
+      const slideU = THREE.MathUtils.clamp((u - 0.50) / 0.50, 0, 1);
       const slideWave = Math.sin(slideU * Math.PI);
+      // Actuate all 3 cam sliders gently toward the viewer (local -Z on CAV-A faces +Z after 180° flip!)
       sliderTopGroup.position.set(0, 0, -slideWave * 18 * MM);
       sliderRightGroup.position.set(0, 0, -slideWave * 18 * MM);
       sliderLeftGroup.position.set(0, 0, -slideWave * 18 * MM);
@@ -5483,16 +5515,18 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       processStrokeMM = slideWave * 18;
       processPct = u;
       processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
-      injectionStatus = textLang === 'ar' ? 'فحص نصفي القالب والمنزلقات' : textLang === 'fr' ? 'Inspection des demi-moules' : 'Open Mold Halves & Slider Check';
-      processSub = textLang === 'ar' ? 'التحقق من سلاسة حركة المنزلقات الثلاثة والتجاويف' : textLang === 'fr' ? 'Vérification des 3 tiroirs et empreintes polies' : 'Verifying all 3 cam sliders & mirror cavity faces';
+      injectionStatus = textLang === 'ar' ? 'فحص نصفي القالب (les deux empreintes)' : textLang === 'fr' ? 'Inspection des deux empreintes' : 'Dual Cavity & Core Inspection';
+      processSub = textLang === 'ar' ? 'تدوير النصف الأمامي 180° لعرض التجويف الأنثوي والقلب الذكري معاً' : textLang === 'fr' ? 'Rotation 180° côté A exposant empreinte et noyau' : 'A-side rotated 180° exposing cavity & core side-by-side';
     } else if (inClosing) {
       const t0 = isReel ? 5.0 : 11.5;
       const dur = isReel ? 2.0 : 6.0;
       const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
-      const slideIn = stageEase(u, 0.0, 0.50);
+      // Smoothly fold A-side back from 180° -> 0° and align B-side squarely behind the 4 chrome guide pillars before closing!
+      const foldBack = stageEase(u, 0.0, 0.50);
       const closeZ = stageEase(u, 0.46, 0.92);
-      bSideMaster.position.set(-(1 - slideIn) * 5.8, 0, -(1 - closeZ) * 145 * MM - (1 - slideIn) * (0.4 - 145 * MM));
-      // Lock transport safety straps & brass latch arm cleanly ONLY after both mold halves close!
+      aSideMaster.position.set((1 - foldBack) * 3.4, 0, -(1 - foldBack) * 0.2);
+      aSideMaster.rotation.y = (1 - foldBack) * Math.PI;
+      bSideMaster.position.set(-(1 - foldBack) * 3.4, 0, -(1 - closeZ) * 145 * MM - (1 - foldBack) * (0.2 - 145 * MM));
       const lockStrap = stageEase(u, 0.88, 1.0);
       safetyStrapGroup.visible = lockStrap > 0.01;
       safetyStrapGroup.children.forEach((child) => {
@@ -5511,36 +5545,43 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const t0 = isReel ? 25.0 : 120.5;
       const dur = isReel ? 3.5 : 7.0;
       const u = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
-      // Seamless crane-hook capture -> lift closed mold -> glide press cleanly beneath -> lower & seat -> unhook -> lock 8 clamps!
+      // 100% Collision-Free Overhead Crane Load:
+      // 1) Hook meets eye-bolt at Y=0 -> 2) Hoist mold straight UP to Y=+7.0 (bottom +4.3 > fixedPlaten top +3.8!)
+      // 3) Press glides horizontally underneath (-X) with movingPlaten retracted OPEN ->
+      // 4) Lower mold straight DOWN between open platens & upper tie-bars (X=±2.64 inside ±3.42 gap!) ->
+      // 5) Close movingPlaten flush -> lock 8 blue clamps -> unhook & hoist cable clear!
       const hookMeet = stageEase(u, 0.0, 0.12);
       const hoist = stageEase(u, 0.10, 0.28);
-      const pressIn = stageEase(u, 0.12, 0.36);
-      const lower = stageEase(u, 0.34, 0.58);
-      const slack = stageEase(u, 0.58, 0.66) * (1 - stageEase(u, 0.78, 0.90));
-      const unhookZ = stageEase(u, 0.64, 0.78);
-      const liftHook = stageEase(u, 0.76, 1.0);
-      const moldY = hoist * (1 - lower) * 2.0;
-      const pressOffY = -(1 - pressIn) * 5.2;
-      const pressOffZ = -(1 - pressIn) * 9.5;
+      const pressSlide = stageEase(u, 0.24, 0.46);
+      const lower = stageEase(u, 0.46, 0.68);
+      const platenClose = stageEase(u, 0.68, 0.80);
+      const slack = stageEase(u, 0.72, 0.80) * (1 - stageEase(u, 0.88, 0.96));
+      const unhookZ = stageEase(u, 0.76, 0.88);
+      const liftHook = stageEase(u, 0.86, 1.0);
+      const moldY = hoist * (1 - lower) * 7.0; // Bottom of mold = +4.30 m > fixedPlaten top (+3.80 m) -> ZERO collision!
+      const pressOffX = -(1 - pressSlide) * 18.0;
+      const openBay = (1 - platenClose) * 1.6;
       moldRoot.position.y = moldY;
-      pressGroup.position.set(0, pressOffY, pressOffZ);
-      // Compensate craneHookGroup (child of pressGroup) so hook descends smoothly from overhead in world space!
+      pressGroup.position.set(pressOffX, 0, 0);
+      movingPlaten.position.z = -3.514 - openBay;
+      koRodGroup.position.z = -openBay; // Keep KO rod retracted clear inside movingPlaten while lowering mold!
+      // Keep craneHookGroup strictly vertical over eye-bolt (world X = 0) while press slides beneath!
       craneHookGroup.position.set(
-        0,
-        -pressOffY + (1 - hookMeet) * 2.6 + moldY - slack * 0.06 + liftHook * 2.4,
-        -pressOffZ - unhookZ * 0.44
+        -pressOffX,
+        (1 - hookMeet) * 2.6 + moldY - slack * 0.06 + liftHook * 2.4,
+        -unhookZ * 0.44
       );
-      const clamp = stageEase(u, 0.56, 0.90);
+      const clamp = stageEase(u, 0.74, 0.94);
       blueClamps.forEach((cg, idx) => {
         const spC = clampSpecs[idx];
-        cg.position.set(spC.x + spC.side * (1 - clamp) * 0.85, spC.y, spC.z);
+        cg.position.set(spC.x + spC.side * (1 - clamp) * 0.95, spC.y, spC.sideZ === -1 ? spC.z - openBay : spC.z);
       });
       processMode = 'ejection';
       processStrokeMM = clamp * 100;
       processPct = u;
       processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + dur - 0.4, t0 + dur));
       injectionStatus = textLang === 'ar' ? 'التركيب في المكبس وقفل المشابك' : textLang === 'fr' ? 'Chargement & bridage presse' : 'Crane Loading & Hydraulic Clamping';
-      processSub = textLang === 'ar' ? 'إنزال القالب وفك الخطاف وقفل المشابك الثمانية' : textLang === 'fr' ? 'Descente au palan, décrochage et 8 brides' : 'Crane seating, hook clear & 8 clamps locked';
+      processSub = textLang === 'ar' ? 'رفع القالب أعلى من المكبس ثم الإنزال النظيف بين اللوحين المفتوحين' : textLang === 'fr' ? 'Levage au-dessus de la presse puis descente entre plateaux ouverts' : 'Clear hoist above tie-bars, drop between open platens & lock';
     } else if (inInjection) {
       const t0 = isReel ? 28.5 : 127.5;
       const dur = isReel ? 8.0 : 14.0;
@@ -6482,72 +6523,76 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
   // --- Complete 7-Step Zero-Overlap SolidWorks Explode (100% of Mold Components Individually Separated!) ---
   const applyExplode = (p: number) => {
     // Phase 1: External Fasteners (unscrew first along true thread axes)
-    const sFrontBolts   = stageEase(p, 0.00, 0.22);
-    const sFrontWashers = stageEase(p, 0.06, 0.26);
-    const sLocBolts     = stageEase(p, 0.04, 0.24);
-    const sRearBolts    = stageEase(p, 0.00, 0.24);
-    const sRearWashers  = stageEase(p, 0.08, 0.28);
-    const sEyeBolt      = stageEase(p, 0.02, 0.22);
-    const sCooling      = stageEase(p, 0.12, 0.36);
+    const sFrontBolts    = stageEase(p, 0.00, 0.17);
+    const sFrontWashers  = stageEase(p, 0.05, 0.19);
+    const sLocBolts      = stageEase(p, 0.03, 0.17);
+    const sRearBolts     = stageEase(p, 0.00, 0.17);
+    const sRearWashers   = stageEase(p, 0.05, 0.18);
+    const sEyeBolt       = stageEase(p, 0.00, 0.18);
+    const sCooling       = stageEase(p, 0.08, 0.24);
 
-    // Phase 2: Front Clamping Plates, Locating Ring & Sprue Bushing
-    const sLocRing      = stageEase(p, 0.14, 0.36);
-    const sSprue        = stageEase(p, 0.18, 0.42);
-    const sTopClamp     = stageEase(p, 0.22, 0.46);
+    // Phase 1b: Locating Ring & Sprue Bushing exit forward before CLAMP-A lifts
+    const sLocRing       = stageEase(p, 0.10, 0.24);
+    const sSprue         = stageEase(p, 0.14, 0.28);
 
-    // Phase 3: Guide Components & Mold Opening (SUPP-P clears rearward before guide pillars withdraw; flanged bushings exit -Z parting face after open!)
-    const sBushings     = stageEase(p, 0.40, 0.64);
-    const sCavPlate     = stageEase(p, 0.32, 0.54);
-    const sBOpen        = stageEase(p, 0.34, 0.58);
-    const sGuidePillars = stageEase(p, 0.48, 0.72);
-    const sWearPads     = stageEase(p, 0.36, 0.58);
+    // Phase 2: Outer Clamping Plates withdraw FIRST to create clear bays (ZERO collisions!)
+    const sRearClamp     = stageEase(p, 0.18, 0.34);
+    const sTopClamp      = stageEase(p, 0.20, 0.36);
 
-    // Phase 4: Cam Sliders, Locking Wedge, Bronze Gib, M6 Bolts & 20° Horn Pins
-    const sSliders      = stageEase(p, 0.26, 0.52);
-    const sHornPins     = stageEase(p, 0.36, 0.60);
-    const sSlBolts      = stageEase(p, 0.44, 0.66);
-    const sSlWedge      = stageEase(p, 0.48, 0.70);
-    const sSlGib        = stageEase(p, 0.50, 0.72);
+    // Phase 3: Stop Buttons, Spacer Risers & Mold Opening (parting line + rear bay open cleanly!)
+    const sStopBtns      = stageEase(p, 0.28, 0.40);
+    const sRisers        = stageEase(p, 0.28, 0.42);
+    const sCavPlate      = stageEase(p, 0.28, 0.46);
+    const sBOpen         = stageEase(p, 0.28, 0.46);
+    const sWearPads      = stageEase(p, 0.40, 0.54);
 
-    // Phase 5: Rear Housing, Support Plate, Bronze Pillar & Spacer Risers
-    const sRearClamp    = stageEase(p, 0.44, 0.70);
-    const sRisers       = stageEase(p, 0.48, 0.76);
-    const sSupport      = stageEase(p, 0.40, 0.66);
-    const sSuppPillar   = stageEase(p, 0.56, 0.80);
+    // Phase 4: Rigid Ejector Box withdrawal, Sliders (strictly -Z THEN X/Y!), Horn Pins & Bushings
+    const sBaseEj        = stageEase(p, 0.40, 0.56);
+    const sSlideZ        = stageEase(p, 0.42, 0.52);
+    const sSlideXY       = stageEase(p, 0.50, 0.62);
+    const sHornPins      = stageEase(p, 0.44, 0.58);
+    const sBushings      = stageEase(p, 0.48, 0.64);
+    const sSlBolts       = stageEase(p, 0.54, 0.66);
+    const sSlWedge       = stageEase(p, 0.58, 0.70);
+    const sSlGib         = stageEase(p, 0.62, 0.74);
 
-    // Phase 6: Complete Ejector Mechanism & Return Springs
-    const sSprings      = stageEase(p, 0.54, 0.80);
-    const sEjRet        = stageEase(p, 0.60, 0.86);
-    const sEjPins       = stageEase(p, 0.64, 0.88);
-    const sReturnPins   = stageEase(p, 0.66, 0.90);
-    const sEjBolts      = stageEase(p, 0.68, 0.92);
-    const sEjPlate      = stageEase(p, 0.72, 0.95);
-    const sStopBtns     = stageEase(p, 0.76, 1.00);
+    // Phase 5: Unscrew EJECT-RET M8×20 bolts FORWARD (+Z) out of their counterbores!
+    const sEjBolts       = stageEase(p, 0.56, 0.66);
 
-    // --- A-SIDE (Front -> Parting Plane) ---
-    frontBoltOnlyGroup.position.z = 194 * MM * sFrontBolts;
+    // Phase 6: Separate EJECT-PLT rearward, EJECT-RET behind pins/lifters, Coil Springs & Ejector Guide Pins
+    const sEjPlateExtra  = stageEase(p, 0.66, 0.78);
+    const sEjRetExtra    = stageEase(p, 0.72, 0.84);
+    const sSprings       = stageEase(p, 0.72, 0.86);
+
+    // Phase 7: Support Plate, Central Bronze Pillar & 4 Guide Pillars withdraw LAST into open bay
+    const sSupport       = stageEase(p, 0.80, 0.94);
+    const sGuidePillars  = stageEase(p, 0.82, 0.98);
+    const sSuppPillar    = stageEase(p, 0.88, 1.00);
+
+    // --- A-SIDE (Front -> Parting Plane, strictly monotonic +Z clearance) ---
+    frontBoltOnlyGroup.position.z = 214 * MM * sFrontBolts;
     for (const b of frontBoltMeshes) b.rotation.z = sFrontBolts * Math.PI * 8;
-    frontWashersGroup.position.z = 148 * MM * sFrontWashers;
+    frontWashersGroup.position.z = 166 * MM * sFrontWashers;
 
-    locRingBoltsGroup.position.z = 224 * MM * sLocBolts;
+    locRingBoltsGroup.position.z = 244 * MM * sLocBolts;
     for (const b of locRingBoltMeshes) b.rotation.z = sLocBolts * Math.PI * 6;
-    locRingBodyGroup.position.z = 184 * MM * sLocRing;
-    sprueBushingGroup.position.z = 168 * MM * sSprue;
+    locRingBodyGroup.position.z = 200 * MM * sLocRing;
+    sprueBushingGroup.position.z = 178 * MM * sSprue;
 
-    topClampGroup.position.z = 88 * MM * sTopClamp;
-    // Withdraw flanged guide bushings cleanly forward (-Z relative to CAV-A) so oversized bronze flange never drags through Ø25.2 bore!
+    topClampGroup.position.z = 108 * MM * sTopClamp;
+    // Withdraw flanged guide bushings cleanly forward (-Z relative to CAV-A) out the open parting face
     guideBushingsGroup.position.z = 6 * MM * sBushings;
 
-    cavityPlateGroup.position.z = 40 * MM * sCavPlate;
+    cavityPlateGroup.position.z = 44 * MM * sCavPlate;
     eyeBoltGroup.position.set(0, (PLATE_H * 0.5 + 74 * sEyeBolt) * MM, 22.7 * MM);
-    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6; // Unscrews straight up leaving the open M10×1.5 tapped hole fully visible!
+    eyeBoltGroup.rotation.y = sEyeBolt * Math.PI * 6;
     for (const hp of hornPinUnits) {
-      // Withdraw along -hp.dir (+Z mounting side) so bronze retaining collars exit cleanly between CAV-A and CLAMP-A!
-      hp.group.position.copy(hp.dir).multiplyScalar(-56 * MM * sHornPins);
+      // Withdraw along -hp.dir (+Z mounting side) into the open bay left by CLAMP-A!
+      hp.group.position.copy(hp.dir).multiplyScalar(-54 * MM * sHornPins);
     }
 
-    // A-side G1/4" cooling plugs & quick-connect brass nipples unscrew radially outward along X exposing tapered brass pipe threads!
-    coolingFittingsGroup.position.z = 40 * MM * sCavPlate;
+    // A-side G1/4" cooling plugs, nipples & snapped quick coupler unscrew radially outward along X FIRST
+    coolingFittingsGroup.position.z = 44 * MM * sCavPlate;
     coolingFittingsGroup.children.forEach((child) => {
       const side = (child.userData.side as number) ?? (child.position.x >= 0 ? 1 : -1);
       const offX = (child.userData.offsetX as number) ?? 0;
@@ -6555,7 +6600,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.rotation.x = offX > 0 ? 0 : sCooling * Math.PI * 6 * side;
     });
 
-    // Transport safety straps unbolt & slide radially clear; top connector box lifts; brass latch arm swings open!
+    // Transport safety straps unbolt & slide radially clear BEFORE mold halves separate
     safetyStrapGroup.position.z = 0;
     safetyStrapGroup.children.forEach((child) => {
       const sDir = (child.userData.side as number) ?? 1;
@@ -6563,25 +6608,25 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     });
     for (const b of safetyStrapBolts) b.rotation.z = sCooling * Math.PI * 6;
     connectorBoxGroup.position.set(-66 * MM, (PLATE_H * 0.5 + 52 * sEyeBolt) * MM, 22.7 * MM);
-    topLatchGroup.position.set(62 * MM, (PLATE_H * 0.5 + 48 * sEyeBolt) * MM, 22.7 * MM + 40 * MM * sCavPlate);
+    topLatchGroup.position.set(62 * MM, (PLATE_H * 0.5 + 48 * sEyeBolt) * MM, 22.7 * MM + 44 * MM * sCavPlate);
     topLatchArmPivot.rotation.x = -sEyeBolt * 0.85;
 
-    // S-1 pulls forward (-Z) out of the parting face so the entire CAV-A top face & M10×1.5 tapped lifting hole stay 100% open & unobstructed!
-    sliderTopGroup.position.set(0, 16 * MM * sSliders, 40 * MM * sCavPlate - 58 * MM * sSliders);
+    // Sliders pull straight forward (-Z) CLEAR of CAV-A pockets FIRST, then fan symmetrically outward!
+    sliderTopGroup.position.set(0, 22 * MM * sSlideXY, (44 * sCavPlate - 58 * sSlideZ) * MM);
     topSliderGibGroup.position.y = 18 * MM * sSlGib;
     topSliderWedgeGroup.position.z = 26 * MM * sSlWedge;
     topSliderBoltsGroup.position.z = 20 * MM * sSlBolts;
     for (const b of topSliderBoltMeshes) b.rotation.z = sSlBolts * Math.PI * 6;
-    sliderRightGroup.position.set(68 * MM * sSliders, 0, 40 * MM * sCavPlate - 48 * MM * sSliders);
-    sliderLeftGroup.position.set(-68 * MM * sSliders, 0, 40 * MM * sCavPlate - 48 * MM * sSliders);
+    sliderRightGroup.position.set(68 * MM * sSlideXY, 0, (44 * sCavPlate - 54 * sSlideZ) * MM);
+    sliderLeftGroup.position.set(-68 * MM * sSlideXY, 0, (44 * sCavPlate - 54 * sSlideZ) * MM);
 
-    // Molded clear phone case hovers cleanly at the parting line!
-    moldedCaseGroup.position.z = -14 * MM * sCavPlate;
+    // Molded clear phone case hovers cleanly centered inside the wide-open parting-line corridor
+    moldedCaseGroup.position.z = -24 * MM * sCavPlate;
 
-    // --- B-SIDE (Parting Plane -> Rear Tie-Bolts) ---
-    bSideMaster.position.z = -56 * MM * sBOpen;
+    // --- B-SIDE (Parting Plane -> Rear Tie-Bolts, strictly monotonic -Z clearance!) ---
+    bSideMaster.position.z = -96 * MM * sBOpen;
     eyeBoltBGroup.position.set(0, (PLATE_H * 0.5 + 58 * sEyeBolt) * MM, -22.7 * MM);
-    eyeBoltBGroup.rotation.y = sEyeBolt * Math.PI * 6; // B-side M10 eye-bolt unscrews straight up!
+    eyeBoltBGroup.rotation.y = sEyeBolt * Math.PI * 6;
     wearPadsGroup.position.z = 26 * MM * sWearPads;
 
     // B-side G1/4" cooling plugs & brass quick-connect nipples unscrew radially outward along X
@@ -6591,39 +6636,43 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       child.rotation.x = sCooling * Math.PI * 6 * side;
     });
 
-    guidePillarsGroup.position.z = -58 * MM * sGuidePillars;
-    supportPlateGroup.position.z = -78 * MM * sSupport;
-    // Relative to supportPlateGroup (-78): central bronze pillar pulls back to -108 total
-    supportPillarGroup.position.z = -30 * MM * sSuppPillar;
+    // Spacer risers clear rearward & fan symmetrically outward ±88 mm (leaves center 100% open!)
+    riserRightGroup.position.set(88 * MM * sRisers, 0, -138 * MM * sRisers);
+    riserLeftGroup.position.set(-88 * MM * sRisers, 0, -138 * MM * sRisers);
 
-    // Blue helical return coil springs slide cleanly into open gap between SUPP-P and EJECT-RET
-    yellowSpringsGroup.position.z = -108 * MM * sSprings;
+    // Phase 4–6: Rigid Ejector Box withdrawal (-164) -> M8 bolts unscrew +Z -> EJECT-PLT (-266) -> EJECT-RET (-224)
+    const baseEjZ = -164 * sBaseEj;
+    const ejRetZ = baseEjZ - 60 * sEjRetExtra;
+    const ejPlateZ = baseEjZ - 102 * sEjPlateExtra;
 
-    // Spacer risers slide rearward & fan symmetrically outward ±84 mm so ejector internals are 100% visible!
-    riserRightGroup.position.set(84 * MM * sRisers, 0, -126 * MM * sRisers);
-    riserLeftGroup.position.set(-84 * MM * sRisers, 0, -126 * MM * sRisers);
+    ejRetainerGroup.position.z = ejRetZ * MM;
+    ejGuideBushingsGroup.position.z = 14 * MM * sEjRetExtra;
+    // M8×20 SHCS unscrew +42 mm straight FORWARD (+Z) out of EJECT-RET counterbores & track cleanly in front of holes!
+    ejRetainerBoltsGroup.position.z = (ejRetZ + 42 * sEjBolts) * MM;
+    for (const b of ejRetBoltMeshes) b.rotation.z = sEjBolts * Math.PI * 6;
 
-    // Ejector guide pins slide coaxially between SUPP-P and EJECT-RET
+    ejPlateGroup.position.z = ejPlateZ * MM;
+    ejPinsOnlyGroup.position.z = (baseEjZ - 6 * sEjRetExtra) * MM;
+    returnPinsGroup.position.z = (baseEjZ - 6 * sEjRetExtra) * MM;
+    liftersGroup.position.z = baseEjZ * MM;
+    for (const lu of lifterUnits) {
+      lu.group.position.x = lu.sx * 18 * MM * sEjRetExtra;
+    }
+    ejStopButtonsGroup.position.z = -294 * MM * sStopBtns;
+
+    // Blue helical return coil springs & ejector guide pins clear cleanly between SUPP-P and EJECT-RET
+    yellowSpringsGroup.position.z = -122 * MM * sSprings;
     ejGuidePinsGroup.position.z = -142 * MM * sSprings;
 
-    // Ejector box completely disassembled along coaxial Z axis with zero overlap!
-    ejRetainerGroup.position.z = -196 * MM * sEjRet;
-    ejGuideBushingsGroup.position.z = 14 * MM * sEjRet;
-    ejPinsOnlyGroup.position.z = -164 * MM * sEjPins;
-    returnPinsGroup.position.z = -164 * MM * sReturnPins;
-    liftersGroup.position.z = -134 * MM * sEjPins;
-    for (const lu of lifterUnits) {
-      lu.group.position.x = lu.sx * 18 * MM * sEjPins;
-    }
-    ejRetainerBoltsGroup.position.z = -158 * MM * sEjBolts;
-    for (const b of ejRetBoltMeshes) b.rotation.z = sEjBolts * Math.PI * 6;
-    ejPlateGroup.position.z = -236 * MM * sEjPlate;
-    ejStopButtonsGroup.position.z = -260 * MM * sStopBtns;
+    // Phase 7: Support plate, central bronze pillar & 4 guide pillars withdraw LAST (zero collision!)
+    supportPlateGroup.position.z = -78 * MM * sSupport;
+    supportPillarGroup.position.z = -30 * MM * sSuppPillar;
+    guidePillarsGroup.position.z = -58 * MM * sGuidePillars;
 
-    // Rear clamping plate, washers & 118 mm tie-bolts
-    rearClampGroup.position.z = -282 * MM * sRearClamp;
-    rearWashersGroup.position.z = -322 * MM * sRearWashers;
-    rearBoltOnlyGroup.position.z = -458 * MM * sRearBolts;
+    // Rear clamping plate, washers & 118 mm tie-bolts (cleared FIRST in Phase 1–2!)
+    rearClampGroup.position.z = -356 * MM * sRearClamp;
+    rearWashersGroup.position.z = -418 * MM * sRearWashers;
+    rearBoltOnlyGroup.position.z = -558 * MM * sRearBolts;
     for (const b of rearBoltMeshes) b.rotation.z = sRearBolts * Math.PI * 10;
   };
 
@@ -6639,25 +6688,25 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     resetTransforms(true);
     moldRoot.updateMatrixWorld(true);
     PROMO_SPLINE_KEYS = [
-      // 01: Full Mold Hero Overview (0.0 -> 4.5) — continuous smooth arc into Workbench opening (NO 0.08 s whip!)
+      // 01: Full Mold Hero Overview (0.0 -> 4.5) — smooth arc into symmetrical Dual-Cavity Open Book view
       { t: 0.0,   pos: [ 7.6,  3.5,  10.4], tgt: [ 0.0,  0.0, -0.8], fov: 35, dof: 0.0,  ex: 0.00 },
-      { t: 2.6,   pos: [ 9.4,  3.3,   8.8], tgt: [ 0.0,  0.0, -0.6], fov: 35, dof: 0.0,  ex: 0.00 },
-      { t: 4.5,   pos: [ 8.2,  3.5,  10.8], tgt: [-0.8, -0.05, -0.5], fov: 36, dof: 0.0,  ex: 0.00 },
-      // 02: Workbench Inspection — Smooth Open Mold Halves & Cam Slider Check (4.5 -> 11.5)
-      { t: 6.8,   pos: [ 3.2,  3.4,  12.8], tgt: [-2.4, -0.2, -0.3], fov: 39, dof: 0.0,  ex: 0.00 },
-      { t: 9.2,   pos: [-1.8,  2.8,  12.4], tgt: [-2.9, -0.2, -0.3], fov: 37, dof: 0.0,  ex: 0.00 },
-      { t: 11.5,  pos: [-4.6,  2.8,  11.6], tgt: [-2.2, -0.1, -0.4], fov: 37, dof: 0.0,  ex: 0.00 },
-      // 03: Manual Closing onto 4 Chrome Guide Pillars (11.5 -> 17.5)
-      { t: 14.5,  pos: [ 3.8,  2.9,  11.0], tgt: [-0.8,  0.0, -0.5], fov: 35, dof: 0.0,  ex: 0.00 },
+      { t: 2.6,   pos: [ 8.8,  3.3,   9.6], tgt: [ 0.0,  0.0, -0.6], fov: 35, dof: 0.0,  ex: 0.00 },
+      { t: 4.5,   pos: [ 6.2,  3.2,  13.2], tgt: [ 0.0,  0.0, -0.3], fov: 38, dof: 0.0,  ex: 0.00 },
+      // 02: Workbench Dual-Cavity Open Book Inspection (BOTH CAV-A & CORE-B facing straight toward camera +Z!)
+      { t: 7.4,   pos: [ 0.0,  1.8,  16.6], tgt: [ 0.0,  0.0, -0.2], fov: 39, dof: 0.0,  ex: 0.00 },
+      { t: 9.8,   pos: [-2.2,  1.4,  13.8], tgt: [-1.2,  0.1, -0.2], fov: 36, dof: 0.0,  ex: 0.00 },
+      { t: 11.5,  pos: [ 2.2,  1.4,  14.2], tgt: [ 0.8,  0.1, -0.2], fov: 36, dof: 0.0,  ex: 0.00 },
+      // 03: Manual Folding & Closing onto 4 Chrome Guide Pillars (11.5 -> 17.5)
+      { t: 14.5,  pos: [ 4.6,  2.8,  12.0], tgt: [ 0.0,  0.0, -0.4], fov: 35, dof: 0.0,  ex: 0.00 },
       { t: 17.5,  pos: [10.6,  3.6,   8.0], tgt: [ 0.0,  0.0, -0.6], fov: 34, dof: 0.0,  ex: 0.00 },
-      // 04: Complete 7-Step Disassembly (17.5 -> 37.5) — sweeping wide 3/4 orbit with eye-bolt headroom
+      // 04: Complete 7-Step Disassembly (17.5 -> 37.5) — sweeping wide arc into parting-line corridor showing BOTH les deux empreintes!
       { t: 22.5,  pos: [14.6,  5.0,   6.0], tgt: [ 0.0,  0.25, -1.0], fov: 36, dof: 0.0,  ex: 0.28 },
-      { t: 28.0,  pos: [18.4,  5.9,   2.0], tgt: [ 0.0,  0.35, -2.4], fov: 38, dof: 0.0,  ex: 0.62 },
-      { t: 33.5,  pos: [21.6,  6.5,  -1.8], tgt: [ 0.0,  0.40, -3.4], fov: 40, dof: 0.0,  ex: 0.88 },
-      { t: 37.5,  pos: [22.8,  6.8,   3.4], tgt: [ 0.0,  0.42, -3.4], fov: 41, dof: 0.0,  ex: 1.00 },
+      { t: 28.0,  pos: [18.4,  4.8,  -3.6], tgt: [ 0.0,  0.25, -1.8], fov: 38, dof: 0.0,  ex: 0.62 },
+      { t: 33.5,  pos: [16.6,  3.9,  -7.2], tgt: [-0.2,  0.20, -1.2], fov: 39, dof: 0.0,  ex: 0.88 },
+      { t: 37.5,  pos: [21.6,  5.8,   3.6], tgt: [ 0.0,  0.35, -3.0], fov: 41, dof: 0.0,  ex: 1.00 },
       // 05: Structured Exploded Overview Hold (37.5 -> 41.5) — generous headroom above raised eye-bolt
-      { t: 40.0,  pos: [19.4,  5.9,   9.4], tgt: [ 0.0,  0.38, -2.6], fov: 40, dof: 0.0,  ex: 1.00 },
-      // 06: 35-Component Cinematic Identification Tour (41.5 -> 111.5, 2.0 s per component!)
+      { t: 40.0,  pos: [19.4,  5.4,   9.2], tgt: [ 0.0,  0.32, -2.6], fov: 40, dof: 0.0,  ex: 1.00 },
+      // 06: 45-Component Cinematic Identification Tour (41.5 -> 111.5)
       ...TOUR_PARTS.map((tp, idx) => {
         const a = TOUR_WORLD_ANCHORS[idx];
         return {
@@ -6672,9 +6721,10 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       // 07: Complete Reverse Mechanical Reassembly (111.5 -> 120.5)
       { t: 111.5, pos: [19.6,  5.8, -10.8], tgt: [ 0.0,  0.32, -3.2], fov: 40, dof: 0.0,  ex: 1.00 },
       { t: 116.0, pos: [15.8,  4.6,   2.0], tgt: [ 0.0,  0.22, -1.6], fov: 37, dof: 0.0,  ex: 0.52 },
-      { t: 120.5, pos: [12.4,  3.2,   9.8], tgt: [ 0.0,  0.20, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
-      // 08: Overhead Crane Hook Loading, Unhooking & 8 Blue Clamps Locking (120.5 -> 127.5)
-      { t: 123.5, pos: [12.8,  3.2,   8.8], tgt: [ 0.0,  0.55, -0.5], fov: 38, dof: 0.0,  ex: 0.00 },
+      { t: 120.5, pos: [14.2,  4.2,  12.6], tgt: [ 0.0,  1.20, -0.6], fov: 42, dof: 0.0,  ex: 0.00 },
+      // 08: Clear Overhead Crane Hoist (+7.0 m), Press Slide Underneath & Drop Between Open Platens (120.5 -> 127.5)
+      { t: 122.6, pos: [16.8,  7.4,  15.4], tgt: [ 0.0,  4.4,  -0.4], fov: 44, dof: 0.0,  ex: 0.00 },
+      { t: 124.8, pos: [15.4,  5.2,  14.8], tgt: [ 0.0,  1.8,  -0.4], fov: 42, dof: 0.0,  ex: 0.00 },
       { t: 127.5, pos: [11.6,  2.8,   9.8], tgt: [ 0.0,  0.20,  0.6], fov: 37, dof: 0.0,  ex: 0.00 },
       // 09: Live X-Ray Injection, Progressive Cavity Fill & Thermal Cooling inside Press (127.5 -> 141.5)
       { t: 129.0, pos: [10.8,  3.4,  10.6], tgt: [ 0.0,  0.2,  1.4], fov: 35, dof: 0.0,  ex: 0.00 },
@@ -6694,27 +6744,28 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
 
     // Tailored 9:16 Vertical Phone Reel Spline (45.0s · Fast, heroic, edge-to-edge portrait framing!)
     REEL_SPLINE_KEYS = [
-      // 01: Vertical Hero Hook (0.0 -> 3.0) — continuous smooth arc into Open Halves (NO 0.10 s whip!)
+      // 01: Vertical Hero Hook (0.0 -> 3.0) — continuous smooth arc into Dual-Cavity Open Book view
       { t: 0.0,  pos: [ 8.4,  3.6,  11.8], tgt: [ 0.0,  0.15, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
-      { t: 2.1,  pos: [ 9.8,  3.4,  10.4], tgt: [ 0.0,  0.12, -0.5], fov: 40, dof: 0.0,  ex: 0.00 },
-      { t: 3.1,  pos: [ 7.6,  3.8,  14.2], tgt: [-1.1,  0.05, -0.4], fov: 42, dof: 0.0,  ex: 0.00 },
-      // 02: Open Halves & Slider Check (3.0 -> 5.0)
-      { t: 4.1,  pos: [ 1.6,  3.8,  18.4], tgt: [-2.7,  0.0,  -0.3], fov: 43, dof: 0.0,  ex: 0.00 },
-      { t: 5.0,  pos: [-3.8,  3.4,  18.2], tgt: [-2.8,  0.0,  -0.3], fov: 42, dof: 0.0,  ex: 0.00 },
-      // 03: Crisp Closing onto Pillars (5.0 -> 7.0)
-      { t: 6.2,  pos: [ 6.8,  3.4,  13.8], tgt: [-0.7,  0.05, -0.5], fov: 40, dof: 0.0,  ex: 0.00 },
+      { t: 2.1,  pos: [ 9.4,  3.5,  11.2], tgt: [ 0.0,  0.12, -0.5], fov: 41, dof: 0.0,  ex: 0.00 },
+      { t: 3.1,  pos: [ 5.8,  3.6,  16.4], tgt: [ 0.0,  0.05, -0.3], fov: 43, dof: 0.0,  ex: 0.00 },
+      // 02: Dual-Cavity Open Book Inspection (BOTH CAV-A & CORE-B facing camera +Z!)
+      { t: 4.2,  pos: [ 0.0,  2.2,  21.8], tgt: [ 0.0,  0.0,  -0.2], fov: 44, dof: 0.0,  ex: 0.00 },
+      { t: 5.0,  pos: [ 2.2,  2.0,  19.8], tgt: [ 0.2,  0.0,  -0.2], fov: 43, dof: 0.0,  ex: 0.00 },
+      // 03: Crisp Folding & Closing onto Pillars (5.0 -> 7.0)
+      { t: 6.2,  pos: [ 6.8,  3.4,  14.2], tgt: [ 0.0,  0.05, -0.5], fov: 41, dof: 0.0,  ex: 0.00 },
       { t: 7.0,  pos: [11.6,  4.0,  10.2], tgt: [ 0.0,  0.15, -0.6], fov: 40, dof: 0.0,  ex: 0.00 },
-      // 04: Punchy Full 7-Step Disassembly (7.0 -> 16.0) — high headroom above eye-bolt
-      { t: 10.5, pos: [17.8,  6.8,   9.6], tgt: [ 0.0,  0.45, -1.6], fov: 43, dof: 0.0,  ex: 0.42 },
-      { t: 14.0, pos: [23.8,  8.6,   4.8], tgt: [ 0.0,  0.55, -3.2], fov: 45, dof: 0.0,  ex: 0.85 },
-      { t: 16.0, pos: [25.6,  9.2,   6.8], tgt: [ 0.0,  0.55, -3.2], fov: 46, dof: 0.0,  ex: 1.00 },
+      // 04: Punchy Full 7-Step Disassembly showing BOTH les deux empreintes (7.0 -> 16.0)
+      { t: 10.5, pos: [17.8,  6.4,   8.2], tgt: [ 0.0,  0.40, -1.6], fov: 43, dof: 0.0,  ex: 0.42 },
+      { t: 14.0, pos: [19.4,  5.0,  -6.8], tgt: [ 0.0,  0.30, -1.8], fov: 45, dof: 0.0,  ex: 0.85 },
+      { t: 16.0, pos: [24.2,  8.4,   6.2], tgt: [ 0.0,  0.50, -3.0], fov: 46, dof: 0.0,  ex: 1.00 },
       // 05: Vertical Exploded Showcase Hold (16.0 -> 19.0)
       { t: 18.8, pos: [22.2,  7.8,  13.2], tgt: [ 0.0,  0.50, -2.8], fov: 45, dof: 0.0,  ex: 1.00 },
       // 06: Snappy Reverse Reassembly (19.0 -> 25.0)
       { t: 22.0, pos: [18.4,  6.2,   6.8], tgt: [ 0.0,  0.30, -1.8], fov: 43, dof: 0.0,  ex: 0.50 },
-      { t: 25.0, pos: [13.2,  4.0,  12.2], tgt: [ 0.0,  0.40, -0.6], fov: 42, dof: 0.0,  ex: 0.00 },
-      // 07: Press Crane Drop, Realistic Unhook & 8 Clamps (25.0 -> 28.5)
-      { t: 26.8, pos: [14.0,  3.8,  11.6], tgt: [ 0.0,  0.75, -0.4], fov: 42, dof: 0.0,  ex: 0.00 },
+      { t: 25.0, pos: [14.8,  4.8,  14.2], tgt: [ 0.0,  1.20, -0.5], fov: 44, dof: 0.0,  ex: 0.00 },
+      // 07: Clear Overhead Crane Hoist (+7.0 m), Press Slide & Drop Between Platens (25.0 -> 28.5)
+      { t: 26.4, pos: [18.2,  8.2,  18.0], tgt: [ 0.0,  4.2,  -0.4], fov: 46, dof: 0.0,  ex: 0.00 },
+      { t: 27.6, pos: [16.4,  5.4,  15.6], tgt: [ 0.0,  1.8,  -0.4], fov: 44, dof: 0.0,  ex: 0.00 },
       { t: 28.5, pos: [12.8,  3.2,  11.8], tgt: [ 0.0,  0.20,  0.5], fov: 40, dof: 0.0,  ex: 0.00 },
       // 08: Dramatic Vertical X-Ray Injection & Cooling (28.5 -> 36.5)
       { t: 29.8, pos: [11.2,  3.4,  12.4], tgt: [ 0.0,  0.15,  1.1], fov: 39, dof: 0.0,  ex: 0.00 },
