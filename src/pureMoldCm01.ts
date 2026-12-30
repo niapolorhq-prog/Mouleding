@@ -5451,7 +5451,7 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     const inSignature = isReel ? (s >= 43.2)             : (s >= 156.5);
 
     resetTransforms(!inInjection, !inEjection);
-    pressGroup.visible = inPressLoad || inInjection || inEjection || inQc;
+    pressGroup.visible = inPressLoad || inInjection || inEjection || inQc || inSignature;
     moldedCaseGroup.visible = !(inHero || inWorkbench || inClosing || inPressLoad);
 
     const sp = evalActiveSpline(s);
@@ -5460,7 +5460,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
     const aspectPull = isReel ? 1.0 : (isVertical ? 1.56 : camera.aspect < 0.85 ? 1.48 : camera.aspect < 1.35 ? 1.18 : 1.0);
     camera.fov = Math.min(48, sp.fov + (!isReel && isVertical ? 3.5 : 0));
     camera.updateProjectionMatrix();
-    camera.position.set(sp.pos[0] * aspectPull, sp.pos[1], sp.pos[2] * aspectPull);
+    camera.position.set(
+      sp.tgt[0] + (sp.pos[0] - sp.tgt[0]) * aspectPull,
+      sp.pos[1],
+      sp.tgt[2] + (sp.pos[2] - sp.tgt[2]) * aspectPull
+    );
     controls.target.set(sp.tgt[0], sp.tgt[1], sp.tgt[2]);
     camera.lookAt(controls.target);
 
@@ -5665,52 +5669,47 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       const t0 = isReel ? 40.5 : 149.5;
       const dur = isReel ? 4.5 : 10.5;
       const qcU = THREE.MathUtils.clamp((s - t0) / dur, 0, 1);
-      // Seamless exit from open press: carry the ejected case smoothly to (0,0,0) while open mold & press glide down/back out of frame!
-      const retreat = stageEase(qcU, 0.0, isReel ? 0.30 : 0.24);
-      const carry = stageEase(qcU, 0.0, isReel ? 0.28 : 0.22);
-      const rotBlend = stageEase(qcU, isReel ? 0.14 : 0.12, isReel ? 0.36 : 0.30);
+      // Collision-free side extraction: mold & press remain 100% stationary in their exact ejU=1.0 open state
+      // while the finished case glides straight out along +X through the wide-open daylight window (Y=0, Z=-93 mm),
+      // clearing the retracted sliders, guide pillars, tie-bars (Y=±2.72) & platen outer edge (X=+4.4) before rotating!
       const openDist = 145 * MM;
-      if (retreat < 0.995) {
-        setMoldHalvesVisible(true);
-        pressGroup.visible = true;
-        craneHookGroup.position.set(0, 2.4, -0.44);
-        bSideMaster.position.z = -openDist;
-        movingPlaten.position.z = -3.514 - openDist;
-        safetyStrapGroup.children.forEach((child) => {
-          const sDir = (child.userData.side as number) ?? 1;
-          child.position.x = sDir * 46 * MM;
-        });
-        topLatchArmPivot.rotation.x = -0.95;
-        blueClamps.forEach((cg, idx) => {
-          const spC = clampSpecs[idx];
-          cg.position.set(spC.x, spC.y, spC.sideZ === -1 ? spC.z - openDist : spC.z);
-        });
-        sliderTopGroup.position.set(0, 0, -32 * MM);
-        sliderRightGroup.position.set(0, 0, -32 * MM);
-        sliderLeftGroup.position.set(0, 0, -32 * MM);
-        ejectorBoxGroup.position.z = 22.0 * MM;
-        setLifterStroke(22.0);
-        koRodGroup.position.z = -openDist + 28.0 * MM;
-        const springLen = SPRING_FREE_LEN - 22.0;
-        const springCenterZ = ((-95.6 + 22.0) + (-67.1)) * 0.5;
-        blueCoilSprings.forEach((coil) => {
-          coil.scale.z = springLen / SPRING_FREE_LEN;
-          coil.position.z = springCenterZ * MM;
-        });
-        const rxY = -retreat * 4.8;
-        const rxZ = -retreat * 12.5;
-        moldRoot.position.set(0, rxY, rxZ);
-        pressGroup.position.set(0, rxY, rxZ);
-        // Keep moldedCaseGroup smoothly gliding in world space from Z=-93 mm straight to (0,0,0)!
-        moldedCaseGroup.position.set(0, -rxY, THREE.MathUtils.lerp(-openDist + 52 * MM, 0, carry) - rxZ);
-      } else {
-        setMoldHalvesVisible(false);
-        pressGroup.visible = false;
-        moldRoot.position.set(0, 0, 0);
-        pressGroup.position.set(0, 0, 0);
-        moldedCaseGroup.position.set(0, 0, 0);
-      }
+      const extractEnd = isReel ? 0.34 : 0.26;
+      const extractX = stageEase(qcU, 0.0, extractEnd);
+      const rotBlend = stageEase(qcU, isReel ? 0.36 : 0.28, isReel ? 0.54 : 0.44);
+      const exitX = extractX * 8.2;
+      const exitZ = -openDist + 52 * MM;
+
+      setMoldHalvesVisible(true);
+      pressGroup.visible = true;
+      moldRoot.position.set(0, 0, 0);
+      pressGroup.position.set(0, 0, 0);
+      craneHookGroup.position.set(0, 2.4, -0.44);
+      bSideMaster.position.z = -openDist;
+      movingPlaten.position.z = -3.514 - openDist;
+      safetyStrapGroup.children.forEach((child) => {
+        const sDir = (child.userData.side as number) ?? 1;
+        child.position.x = sDir * 46 * MM;
+      });
+      topLatchArmPivot.rotation.x = -0.95;
+      blueClamps.forEach((cg, idx) => {
+        const spC = clampSpecs[idx];
+        cg.position.set(spC.x, spC.y, spC.sideZ === -1 ? spC.z - openDist : spC.z);
+      });
+      sliderTopGroup.position.set(0, 0, -32 * MM);
+      sliderRightGroup.position.set(0, 0, -32 * MM);
+      sliderLeftGroup.position.set(0, 0, -32 * MM);
+      ejectorBoxGroup.position.z = 22.0 * MM;
+      setLifterStroke(22.0);
+      koRodGroup.position.z = -openDist + 28.0 * MM;
+      const springLen = SPRING_FREE_LEN - 22.0;
+      const springCenterZ = ((-95.6 + 22.0) + (-67.1)) * 0.5;
+      blueCoilSprings.forEach((coil) => {
+        coil.scale.z = springLen / SPRING_FREE_LEN;
+        coil.position.z = springCenterZ * MM;
+      });
+
       moldedCaseGroup.visible = true;
+      moldedCaseGroup.position.set(exitX, 0, exitZ);
       moldedCaseGroup.rotation.y = Math.sin(qcU * Math.PI * 2) * (isReel ? 0.92 : 0.72) * rotBlend;
       moldedCaseGroup.rotation.x = Math.sin(qcU * Math.PI) * -0.14 * rotBlend;
       flareColor = 'amber';
@@ -5720,8 +5719,16 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
         processStrokeMM = 1.8;
         processPct = qcU;
         processAlpha = Math.min(stageEase(s, t0, t0 + 0.4), 1 - stageEase(s, t0 + (isReel ? 2.7 : 7.0) - 0.4, t0 + (isReel ? 2.7 : 7.0)));
-        injectionStatus = textLang === 'ar' ? 'فحص الجودة البصري للغلاف الشفاف' : textLang === 'fr' ? 'Contrôle qualité optique final' : 'Optical QC Macro Inspection';
-        processSub = textLang === 'ar' ? 'سماكة الجدار 1.8 ملم — شفافية PC/TPU بدون شوائب' : textLang === 'fr' ? 'Paroi 1,8 mm — clarté optique PC/TPU parfaite' : '1.8 mm optical wall — crystal-clear PC/TPU finish';
+        injectionStatus = textLang === 'ar'
+          ? (qcU < extractEnd ? 'إخراج الغلاف جانبياً بأمان' : 'فحص الجودة البصري للغلاف الشفاف')
+          : textLang === 'fr'
+            ? (qcU < extractEnd ? 'Extraction latérale propre de la coque' : 'Contrôle qualité optique final')
+            : (qcU < extractEnd ? 'Clean Lateral Case Extraction' : 'Optical QC Macro Inspection');
+        processSub = textLang === 'ar'
+          ? 'خروج الغلاف جانبياً من الممر المفتوح دون ملامسة القالب أو المكبس'
+          : textLang === 'fr'
+            ? 'Sortie latérale dégagée entre les plateaux ouverts sans collision'
+            : 'Straight side exit through open platen daylight — zero collision';
       }
     } else {
       let exVal = 0;
@@ -6735,11 +6742,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       // 10: Press Opening, 20° Horn-Pin Slider Retraction & Real 22.0 mm Ejection (141.5 -> 149.5)
       { t: 145.4, pos: [11.8,  2.8,   3.8], tgt: [ 0.0,  0.0, -1.2], fov: 33, dof: 0.0,  ex: 0.00 },
       { t: 149.5, pos: [ 8.8,  2.2,   7.4], tgt: [ 0.0,  0.0, -0.6], fov: 31, dof: 0.05, ex: 0.00 },
-      // 11: Final Clear Smartphone Case Optical QC Macro Inspection (149.5 -> 156.5)
-      { t: 152.2, pos: [ 0.8,  0.7,   7.4], tgt: [ 0.0,  0.0,  0.0], fov: 28, dof: 0.12, ex: 0.00 },
-      { t: 155.0, pos: [-1.4,  0.4,   6.2], tgt: [ 0.0,  0.0,  0.0], fov: 25, dof: 0.14, ex: 0.00 },
+      // 11: Clean +X Side Exit & Final Clear Smartphone Case Optical QC Macro Inspection (149.5 -> 156.5)
+      { t: 152.2, pos: [11.8,  1.1,   5.8], tgt: [ 8.2,  0.0, -1.86], fov: 31, dof: 0.08, ex: 0.00 },
+      { t: 155.0, pos: [ 9.8,  0.5,   6.2], tgt: [ 8.2,  0.0, -1.86], fov: 28, dof: 0.14, ex: 0.00 },
       // 12: Closing Signature Hold (156.5 -> 160.0)
-      { t: 160.0, pos: [ 0.4,  0.5,   6.8], tgt: [ 0.0,  0.0,  0.0], fov: 27, dof: 0.22, ex: 0.00 },
+      { t: 160.0, pos: [ 8.8,  0.5,   6.8], tgt: [ 8.2,  0.0, -1.86], fov: 29, dof: 0.22, ex: 0.00 },
     ];
 
     // Tailored 9:16 Vertical Phone Reel Spline (45.0s · Fast, heroic, edge-to-edge portrait framing!)
@@ -6775,11 +6782,11 @@ export function mountPureMoldCm01(container: HTMLElement, options?: PureMoldCm01
       // 09: Press Opening, 20° Horn-Pin Sliders & Ejection (36.5 -> 40.5)
       { t: 38.6, pos: [13.6,  3.4,   6.8], tgt: [ 0.0,  0.0,  -1.1], fov: 39, dof: 0.0,  ex: 0.00 },
       { t: 40.5, pos: [ 9.4,  2.4,   9.8], tgt: [ 0.0,  0.0,  -0.5], fov: 37, dof: 0.04, ex: 0.00 },
-      // 10: Macro Clear Case QC Spin (40.5 -> 43.2)
-      { t: 41.8, pos: [ 0.9,  0.6,   7.2], tgt: [ 0.0, -0.15,  0.0], fov: 32, dof: 0.12, ex: 0.00 },
-      { t: 43.2, pos: [-1.1,  0.4,   6.8], tgt: [ 0.0, -0.20,  0.0], fov: 31, dof: 0.16, ex: 0.00 },
+      // 10: Clean +X Side Exit & Macro Clear Case QC Spin (40.5 -> 43.2)
+      { t: 41.8, pos: [11.2,  0.9,   6.2], tgt: [ 7.6, -0.10, -1.86], fov: 35, dof: 0.08, ex: 0.00 },
+      { t: 43.2, pos: [ 9.6,  0.45,  5.8], tgt: [ 8.2, -0.15, -1.86], fov: 32, dof: 0.16, ex: 0.00 },
       // 11: Closing Signature Hold (43.2 -> 45.0)
-      { t: 45.0, pos: [ 0.3,  0.4,   7.4], tgt: [ 0.0, -0.22,  0.0], fov: 33, dof: 0.22, ex: 0.00 },
+      { t: 45.0, pos: [ 8.8,  0.45,  6.4], tgt: [ 8.2, -0.18, -1.86], fov: 33, dof: 0.22, ex: 0.00 },
     ];
   };
   initTourSpline();
